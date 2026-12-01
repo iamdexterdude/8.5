@@ -79,7 +79,7 @@ export function greeting({ name, lesson, streak, hwDone }) {
   else subs = SUB.rest;
   if (hwDone && rnd() < 0.5) subs = SUB.hwDone;
   else if (streak >= 3 && rnd() < 0.35) subs = SUB.streak;
-  const time = store.lessonTime();
+  const time = store.lessonTimeOn(store.nextLesson()?.date || todayISO());
   const inText = lesson.ms > 0 ? (lesson.ms > 3600000 ? `${Math.floor(lesson.ms / 3600000)} h ${Math.round((lesson.ms % 3600000) / 60000)} min` : `${Math.max(1, Math.round(lesson.ms / 60000))} min`) : "";
   const sub = pick(subs, rnd).replace("{time}", time).replace("{in}", inText).replace("{streak}", String(streak));
   return { line, sub };
