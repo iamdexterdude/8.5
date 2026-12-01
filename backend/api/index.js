@@ -279,7 +279,7 @@ export default async function handler(req, res) {
       const note = bc[bc.length - 1], ids = (await kv("SMEMBERS", "n85:ids")) || []; let sent = 0, skipped = 0;
       for (const id of ids) {
         const rec = await kvJson(`n85:sub:${id}`); if (!rec?.sub) continue;
-        if (await kv("SISMEMBER", `n85:seen:${id}`, note.tag)) { skipped++; continue; }
+        if (!b.replace && await kv("SISMEMBER", `n85:seen:${id}`, note.tag)) { skipped++; continue; }   // replace: correct a note already sent (same tag, so the phone swaps it quietly)
         const r = await pushTo(id, rec.sub, note); await kv("SADD", `n85:seen:${id}`, note.tag); await kv("EXPIRE", `n85:seen:${id}`, 30 * 86400);
         if (r === "sent") sent++;
       }
