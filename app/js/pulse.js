@@ -99,7 +99,7 @@ const SEEN = "pulse-seen";   // key -> the day she answered or dismissed it
 export async function noticed({ lesson, step }) {
   const today = todayISO(), slot = slotOf(), hour = hourNow(), hb = await habits(14), seen = store.S.kv[SEEN] || {};
   const fresh = (key) => !seen[key] || diffDays(seen[key], today) >= 3;
-  const streak = store.streak(today), time = store.lessonTime(), rnd = seedRandom(today + slot + "pulse");
+  const streak = store.streak(today), time = store.lessonTimeOn(store.nextLesson()?.date || today), rnd = seedRandom(today + slot + "pulse");
   const list = [];
   const add = (key, pr, texts, extra = {}) => { if (fresh(key)) list.push({ key, pr, text: pick(texts, rnd), ...extra }); };
 

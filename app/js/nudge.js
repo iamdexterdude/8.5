@@ -62,7 +62,7 @@ export async function rhythm() {
   let sleep = lasts.length >= 4 ? Math.min(owl ? 1530 : 1440, median(lasts) + 30) : 1380;
   if (owl === false) sleep = Math.min(sleep, 1380);
   // on lesson days she is up at least until the lesson is over
-  { const lm = Number(store.setting("lessonMinutes")) || 90, [lh, lmin] = String(store.lessonTime() || "22:00").split(":").map(Number); if (Number.isFinite(lh)) sleep = Math.max(sleep, Math.min(1500, lh * 60 + (lmin || 0) + lm + 20)); }
+  { const lm = Number(store.setting("lessonMinutes")) || 90, [lh, lmin] = String(store.lessonTimeOn(new Date().toISOString().slice(0, 10)) || "22:00").split(":").map(Number); if (Number.isFinite(lh)) sleep = Math.max(sleep, Math.min(1500, lh * 60 + (lmin || 0) + lm + 20)); }
   // hours she comes, weighted so the last ten days count most
   const hist = { wd: Array(24).fill(0), we: Array(24).fill(0) };
   for (const x of ss) hist[weekend(x.s) ? "we" : "wd"][new Date(x.s).getHours()] += 0.5 ** ((now - x.s) / (10 * DAY));

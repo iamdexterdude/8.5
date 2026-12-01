@@ -49,8 +49,12 @@ export const lessonEvery = () => { const c = S.kv.classConfig; return c?.lessonE
 export const extraLesson = (iso) => (S.kv.classConfig?.extraLessons || []).find((x) => x?.date === iso) || null;
 // a regular lesson that is called off ({ skipLessons: ["2026-12-01"] })
 export const skippedLesson = (iso) => (S.kv.classConfig?.skipLessons || []).includes(iso);
-export const isLessonDay = (iso) => { if (extraLesson(iso)) return true; if (skippedLesson(iso)) return false; const e = lessonEvery(); if (e) { const n = diffDays(e.from, iso); return n >= 0 && n % e.every === 0; } return lessonDays().includes(dowOf(iso) === 0 ? 7 : dowOf(iso)); };
-export function lessonStart(iso) { return lessonMoment(iso, extraLesson(iso)?.time || lessonTime()); }
+export const isLessonDay = (iso) => { if (extraLesson(iso)) return true; if (skippedLesson(iso)) return false; const sch = lessonSchedule(); if (sch) return sch.some((x) => Number(x.day) === dow7(iso)); const e = lessonEvery(); if (e) { const n = diffDays(e.from, iso); return n >= 0 && n % e.every === 0; } return lessonDays().includes(dowOf(iso) === 0 ? 7 : dowOf(iso)); };
+// a weekly timetable with its own time each day ({ lessonSchedule: [{ day: 3, time: "10:00" }, { day: 7, time: "22:00" }], 1 = Monday)
+export const lessonSchedule = () => { const s = S.kv.classConfig?.lessonSchedule; return Array.isArray(s) && s.length ? s : null; };
+const dow7 = (iso) => (dowOf(iso) === 0 ? 7 : dowOf(iso));
+export function lessonTimeOn(iso) { return extraLesson(iso)?.time || lessonSchedule()?.find((x) => Number(x.day) === dow7(iso))?.time || lessonTime(); }
+export function lessonStart(iso) { return lessonMoment(iso, lessonTimeOn(iso)); }
 // the next lesson from now: today's if it has not ended, else the next lesson day
 export function nextLesson(now = new Date()) {
   const mins = Number(setting("lessonMinutes")) || 90; let d = todayISO();
