@@ -268,6 +268,23 @@ export default async function handler(req, res) {
       const log = ((await kv("LRANGE", `n85:log:${id}`, 0, 39)) || []).map((x) => { try { return JSON.parse(x); } catch { return null; } }).filter(Boolean);
       return send(res, 200, { ok: true, sent: log });
     }
+    // a note to every phone now (from the teacher's PC, with the nudge secret): sent on the next tick, outside each phone's night
+    if (op === "broadcast") {
+      if (!NUDGE_SECRET || b.secret !== NUDGE_SECRET) return send(res, 403, { ok: false, error: "secret" });
+      const title = clip(b.title, 70), body = clip(b.body, 180); if (!title || !KV) return send(res, 400, { ok: false, error: "No title." });
+      const bc = ((await kvJson("n85:bc")) || []).filter((x) => Date.now() - x.at < 20 * 3600000);
+      bc.push({ tag: clip(b.tag || `msg-${Date.now()}`, 40), title, body, url: /^#\/[\w/?=&.-]*$/.test(String(b.url || "")) ? b.url : "#/today", at: Date.now() });
+      await kv("SET", "n85:bc", JSON.stringify(bc.slice(-5)));
+      // and straight away, to every phone that has not had it yet (night hours included: the teacher chose to send it now)
+      const note = bc[bc.length - 1], ids = (await kv("SMEMBERS", "n85:ids")) || []; let sent = 0, skipped = 0;
+      for (const id of ids) {
+        const rec = await kvJson(`n85:sub:${id}`); if (!rec?.sub) continue;
+        if (await kv("SISMEMBER", `n85:seen:${id}`, note.tag)) { skipped++; continue; }
+        const r = await pushTo(id, rec.sub, note); await kv("SADD", `n85:seen:${id}`, note.tag); await kv("EXPIRE", `n85:seen:${id}`, 30 * 86400);
+        if (r === "sent") sent++;
+      }
+      return send(res, 200, { ok: true, phones: ids.length, sent, already: skipped });
+    }
     if (op === "tick") {
       if (!NUDGE_SECRET || b.secret !== NUDGE_SECRET) return send(res, 403, { ok: false, error: "secret" });
       return send(res, 200, { ok: true, ...(await tick()) });
