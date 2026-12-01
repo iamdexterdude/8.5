@@ -28,6 +28,8 @@ export default async function (ctx) {
 
   // ---- the lesson, when there is one today
   if (lesson.phase !== "none") root.append(lessonCard(ctx, today, lesson, homework));
+  // ---- the week's lessons, always in view
+  const tt = timetable(ctx, today); if (tt) root.append(tt);
 
   // ---- a word from the teacher
   const note = hw.F.config?.todayNote;
@@ -63,6 +65,33 @@ export default async function (ctx) {
     nums.length ? h("span", { class: "week-n num" }, nums.join(" · ")) : null));
   setTimeout(() => nudge.maybeAsk(), 1800);
   return root;
+}
+
+// the timetable: each weekly lesson with its time, the next one marked with a countdown, and the week as a strip
+const WEEK = [["Mon", "Monday"], ["Tue", "Tuesday"], ["Wed", "Wednesday"], ["Thu", "Thursday"], ["Fri", "Friday"], ["Sat", "Saturday"], ["Sun", "Sunday"]];
+function timetable(ctx, today) {
+  const sch = store.lessonSchedule(); if (!sch) return null;
+  const rows = [...sch].map((x) => ({ day: Number(x.day), time: String(x.time) })).filter((x) => x.day >= 1 && x.day <= 7).sort((a, b) => a.day - b.day);
+  const dowToday = ((new Date(today + "T12:00:00Z").getUTCDay() + 6) % 7) + 1;
+  const part = (t) => { const hh = Number(t.split(":")[0]); return hh < 12 ? "Morning" : hh < 17 ? "Afternoon" : "Evening"; };
+  const ampm = (t) => { const [hh, mm] = t.split(":").map(Number); return `${((hh + 11) % 12) + 1}:${String(mm).padStart(2, "0")} ${hh < 12 ? "am" : "pm"}`; };
+  const list = h("ul", { class: "tt-rows" }), when = h("span", { class: "tt-next num" });
+  const draw = () => {
+    const nl = store.nextLesson(), nd = nl ? ((new Date(nl.date + "T12:00:00Z").getUTCDay() + 6) % 7) + 1 : null, ms = nl ? nl.start - Date.now() : 0;
+    list.replaceChildren(...rows.map((r) => {
+      const next = r.day === nd, isToday = r.day === dowToday;
+      return h("li", { class: "tt-row" + (next ? " next" : "") },
+        h("span", { class: "tt-day" }, h("b", null, WEEK[r.day - 1][1]), isToday ? h("span", { class: "tt-tag" }, "Today") : null),
+        h("span", { class: "tt-time num" }, h("b", null, r.time), h("span", null, ` ${part(r.time)} · ${ampm(r.time)}`)),
+        next ? h("span", { class: "tt-badge num" }, ms > 0 ? `in ${countdownText(ms)}` : "now") : h("span", { class: "tt-badge quiet" }, "weekly"));
+    }));
+    when.textContent = nl ? `Next: ${WEEK[nd - 1][1]}, ${store.lessonTimeOn(nl.date)}` : "";
+  };
+  draw(); const t = setInterval(draw, 30000); ctx.onLeave(() => clearInterval(t));
+  const strip = h("div", { class: "tt-week", "aria-hidden": "true" }, WEEK.map(([s], i) => h("span", { class: (rows.some((r) => r.day === i + 1) ? "on" : "") + (i + 1 === dowToday ? " now" : "") }, s)));
+  return h("section", { class: "tt", "aria-label": "Lesson timetable" },
+    h("div", { class: "tt-head" }, h("div", null, h("div", { class: "lesson-k" }, "Timetable"), h("h2", null, "Weekly lessons")), when),
+    strip, list, h("p", { class: "tt-foot small muted" }, "Tashkent time · online, link on the lesson card"));
 }
 
 function lessonCard(ctx, today, lesson, homework) {
