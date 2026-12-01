@@ -15,6 +15,7 @@ let inflight = null;
 export async function init() {
   const row = await db.get("feed", "feed");
   if (row?.value) { F.config = row.value.config || null; F.hw = row.value.hw || {}; F.decks = row.value.decks || []; F.mocks = row.value.mocks || []; F.results = row.value.results || {}; F.history = row.value.history || null; F.classmates = row.value.classmates || []; }
+  if (F.config) syncClassConfig(F.config).catch(() => {});   // from the saved settings too, before the network answers
   window.addEventListener("online", () => { flushOutbox(); refresh(todayISO(), { force: true }); });
   flushOutbox();
 }
@@ -46,7 +47,8 @@ export function refresh(date = todayISO(), { force = false, timeout } = {}) {
         if (!same(F.hw[d], v)) { F.hw[d] = v; changed = true; }
       }
       const cv = await fetchDec("config.json", { timeout });
-      if (!same(F.config, cv)) { F.config = cv; changed = true; await store.setSetting("classConfig", cv ? { lessonDays: cv.lessonDays, lessonEvery: cv.lessonEvery, lessonFrom: cv.lessonFrom, lessonTime: cv.lessonTime, lessonLink: cv.lessonLink, extraLessons: cv.extraLessons || [], skipLessons: cv.skipLessons || [], lessonSchedule: cv.lessonSchedule || null } : null); }
+      if (!same(F.config, cv)) { F.config = cv; changed = true; }
+      await syncClassConfig(cv);
       const decks = (await fetchDec("decks/index.json", { timeout })) || [];
       if (!same(F.decks, decks)) { F.decks = decks; changed = true; }
       for (const d of decks) if (!store.deckById(d.id) && !store.S.kv["deck-removed-" + d.id]) {
@@ -83,7 +85,7 @@ export async function primeConfig({ timeout = 15000 } = {}) {
   const cv = await fetchDec("config.json", { timeout });
   if (!cv) return null;
   F.config = cv;
-  await store.setSetting("classConfig", { lessonDays: cv.lessonDays, lessonEvery: cv.lessonEvery, lessonFrom: cv.lessonFrom, lessonTime: cv.lessonTime, lessonLink: cv.lessonLink });
+  await syncClassConfig(cv);
   await persist();
   return cv;
 }
@@ -104,6 +106,10 @@ export async function viewAs(name) {
 }
 const STUDENT_OPS = new Set(["upload", "notify", "report", "push-sub", "push-off", "nudges", "share", "submit", "backup", "here"]);
 // the teacher's own phone or PC (set once Teacher mode is opened on it): it never reports, shares or submits as a student
+// the lesson settings the rest of the app reads (store.classConfig), always made from the latest class settings,
+// so a new field (a timetable, a cancelled lesson) reaches every phone even when the settings file itself did not change
+export const classConfigOf = (cv) => (cv ? { lessonDays: cv.lessonDays, lessonEvery: cv.lessonEvery, lessonFrom: cv.lessonFrom, lessonTime: cv.lessonTime, lessonLink: cv.lessonLink, extraLessons: cv.extraLessons || [], skipLessons: cv.skipLessons || [], lessonSchedule: cv.lessonSchedule || null } : null);
+export async function syncClassConfig(cv) { const next = classConfigOf(cv); if (JSON.stringify(next) !== JSON.stringify(store.S.kv.classConfig ?? null)) await store.setSetting("classConfig", next); }
 export const RELAY_URL = RELAY;
 export const teacherDevice = () => { try { return localStorage.getItem("eight-teacher-device") === "1"; } catch { return false; } };
 export const studentName = () => viewingAs() || store.setting("name") || "";   // the name she chose on her device; the class settings carry none
