@@ -101,6 +101,7 @@ function chrome(ctx, mock, section, row, { onTimeUp, showClock = true, extra = n
     h("div", { class: "ex-left" }, h("span", { class: "ex-brand" }, "IELTS"), h("span", { class: "ex-cand" }, name)),
     h("div", { class: "ex-mid" }, showClock ? clockWrap : null),
     h("div", { class: "ex-right" }, extra,
+      h("button", { class: "ex-tool", onclick: () => import("../pen.js").then((P) => P.togglePen()) }, icon("edit", 18), h("span", null, "Pen")),
       mock.practice ? h("button", { class: "ex-tool", onclick: restart }, icon("repeat", 18), h("span", null, "Restart")) : null,
       h("button", { class: "ex-tool", onclick: settings }, icon("settings", 18), h("span", null, "Settings")),
       h("button", { class: "ex-tool", onclick: help }, h("b", { class: "ex-q" }, "?"), h("span", null, "Help")),
