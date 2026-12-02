@@ -44,6 +44,7 @@ function mockCard(m) {
       right || (state === "next" ? h("span", { class: "btn small primary" }, a ? "Continue" : "Start") : h("span", { class: "faint small" }, "Next"))));
   }
   card.append(rows);
+  if (m.practice && secs.some((s) => M.attempt(m.id, s))) card.append(h("button", { class: "btn quiet small rv-restart", onclick: async (e) => { e.currentTarget.disabled = true; for (const s of secs) await M.resetAttempt(m.id, s); location.hash = `#/exam/${encodeURIComponent(m.id)}/${secs[0]}`; } }, icon("repeat", 16), "Start again"));
   if (M.SECTIONS.some((s) => M.attempt(m.id, s)?.status === "done")) card.append(h("a", { class: "btn rv-open", href: `#/review/${m.id}` }, icon("review", 18), "Feedback & review"));
   if (sum.est?.note) card.append(h("p", { class: "mc-note" }, h("span", { class: "tnote-k" }, "Your teacher "), sum.est.note));
   return card;
