@@ -1280,3 +1280,13 @@ nav a[data-tab="homework"][aria-current] .lb, nav a[data-tab="homework"].on .lb 
 .exam .ex-clockwrap.paused { color: #1f5bb4; border-color: #1f5bb4; animation: swpause 1.4s ease-in-out infinite; }
 @keyframes swpause { 50% { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .exam .ex-clockwrap.paused { animation: none; } }
+
+/* highlights: yellow or green, chosen by colour, not by a word */
+.exam .ex-shell { --ex-hlg: #b6f2c4; }
+.exam .ex-shell[data-colour="wb"], .exam .ex-shell[data-colour="yb"] { --ex-hlg: #1f5a33; }
+.exam mark.hl.g { background: var(--ex-hlg); }
+.hl-bar { align-items: center; }
+.hl-bar .hl-dot { width: 26px; height: 26px; padding: 0; margin: 2px 3px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); }
+.hl-bar .hl-dot.y { background: #ffe14d; } .hl-bar .hl-dot.g { background: #5fd98a; }
+.hl-bar .hl-dot.y:hover { background: #ffe14d; transform: scale(1.12); } .hl-bar .hl-dot.g:hover { background: #5fd98a; transform: scale(1.12); }
+.hl-bar .hl-anki { color: #9ec5ff; }

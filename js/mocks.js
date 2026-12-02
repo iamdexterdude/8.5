@@ -108,6 +108,12 @@ export async function startAttempt(mock, section, minutes) {
   return store.saveMock(row);
 }
 export async function saveAttempt(row) { return store.saveMock(row); }
+// a practice passage done again: the old attempt goes (its answers were already sent for review)
+export async function resetAttempt(mock, section) {
+  const id = rowId(mock, section);
+  store.S.mocks = store.S.mocks.filter((r) => r.id !== id);
+  await db.del("mocks", id); store.changed();
+}
 // a stopwatch's time: from the start, minus every paused stretch (and the one going on now)
 export function elapsedSec(row, now = Date.now()) {
   const paused = (row.pausedMs || 0) + (row.pausedAt ? now - Date.parse(row.pausedAt) : 0);
