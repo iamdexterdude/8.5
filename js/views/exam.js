@@ -35,6 +35,7 @@ export default async function (ctx) {
 const leave = (msg) => h("div", { class: "exam-intro" }, h("p", { class: "lead" }, msg), h("a", { class: "btn", href: "#/mock" }, "Back to Mock"));
 
 // ---------------------------------------------------------------- the first screen
+const practiceRange = (mock) => { const ns = M.questionNumbers(mock.reading); return ns.length ? `${Math.min(...ns)}–${Math.max(...ns)}` : ""; };
 function intro(ctx, mock, section) {
   const name = hw.studentName() || "Candidate";
   const text = {
@@ -43,6 +44,7 @@ function intro(ctx, mock, section) {
     writing: ["Two tasks, 60 minutes together.", "Task 1: at least 150 words. Task 2: at least 250 words. Task 2 counts twice.", "No spelling help, like the real test.", "Both texts go to your teacher when you finish."],
     speaking: ["Three parts, about 14 minutes, recorded.", "Part 1: short questions. Part 2: one minute to prepare, up to two minutes to talk. Part 3: a discussion.", "Each recording starts by itself after the question appears. Speak as you would to an examiner.", "Your recordings go to your teacher."],
   }[section];
+  if (mock.stopwatch && section === "reading") text.splice(0, text.length, `One passage, Questions ${practiceRange(mock)}.`, "The passage stays on the left, the questions on the right. You can highlight the text.", "A stopwatch counts up from 0:00. There is no time limit: Submit when you are done.", "In the real test this passage gets about 20 minutes.");
   const box = h("div", { class: "exam-intro" },
     h("div", { class: "ex-brand" }, "IELTS"), h("div", { class: "kicker" }, mock.title || mock.id),
     h("h1", null, M.LABEL[section]),
@@ -52,7 +54,7 @@ function intro(ctx, mock, section) {
       e.currentTarget.disabled = true;
       // full screen where the browser allows it; never wait on it for more than a moment (some browsers neither grant nor refuse)
       try { if (document.documentElement.requestFullscreen && !/iphone|ipad/i.test(navigator.userAgent)) await Promise.race([document.documentElement.requestFullscreen({ navigationUI: "hide" }), new Promise((r) => setTimeout(r, 1500))]); } catch {}
-      const minutes = section === "listening" ? 45 : section === "speaking" ? 30 : MIN[section];
+      const minutes = mock.stopwatch ? 24 * 60 : section === "listening" ? 45 : section === "speaking" ? 30 : MIN[section];
       await M.startAttempt(mock.id, section, minutes);
       ctx.rerender();
     } }, "Start"), h("a", { class: "btn quiet", href: "#/mock" }, "Not now")));
@@ -97,6 +99,11 @@ function chrome(ctx, mock, section, row, { onTimeUp, showClock = true, extra = n
       showClock ? hideBtn : null));
   let warned = new Set(), timer = null;
   const tick = () => {
+    if (mock.stopwatch) {   // a practice passage: a stopwatch from 0:00, no time limit; it turns gold after 20 minutes
+      const up = Math.max(0, Math.floor((Date.now() - Date.parse(row.startedAt)) / 1000));
+      clock.textContent = `${Math.floor(up / 60)}:${String(up % 60).padStart(2, "0")}`;
+      clockWrap.classList.toggle("over", up >= 20 * 60); return;
+    }
     if (!row.deadline) return;
     const left = Math.max(0, Math.round((Date.parse(row.deadline) - Date.now()) / 1000));
     clock.textContent = left > 60 ? `${Math.ceil(left / 60)} minutes left` : `${left} seconds left`;
@@ -545,7 +552,8 @@ function resultScreen(mock, section, row) {
   const leaveLine = leaves === 0 ? "You stayed on the screen the whole time. That is exactly how the real test goes." : leaves === 1 ? "You left the screen once. In the real room there is no leaving; next time, let nothing pull you out." : `You left the screen ${leaves} times. In the real room that is not possible. Practise the staying as much as the answering.`;
   box.append(h("div", { class: "kicker" }, mock.title || mock.id), h("h1", null, `${M.LABEL[section]} handed in`));
   if (section === "listening" || section === "reading") {
-    box.append(h("div", { class: "res-band num" }, h("b", null, row.band?.toFixed(1)), h("span", null, `band · ${row.raw} of ${row.total} correct`)));
+    if (mock.stopwatch) { const s = Math.round((Date.parse(row.finishedAt) - Date.parse(row.startedAt)) / 1000); box.append(h("div", { class: "res-band num" }, h("b", null, `${row.raw}/${row.total}`), h("span", null, `correct · ${Math.floor(s / 60)} min ${s % 60} s`))); }
+    else box.append(h("div", { class: "res-band num" }, h("b", null, row.band?.toFixed(1)), h("span", null, `band · ${row.raw} of ${row.total} correct`)));
     box.append(h("p", { class: "muted" }, leaveLine));
     const list = h("ol", { class: "answers" }, (row.detail || []).map((d) => h("li", { class: d.ok ? "ok" : "no" }, h("span", { class: "n num" }, d.n), h("span", { class: "mine" }, d.mine || "—"), d.ok ? null : h("span", { class: "key" }, d.key))));
     const det = h("details", null, h("summary", null, "Every answer"), list); box.append(det);

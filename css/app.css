@@ -1270,3 +1270,6 @@ nav a[data-tab="homework"][aria-current] .lb, nav a[data-tab="homework"].on .lb 
 .tt-badge.quiet { color: var(--text-3); background: transparent; font-weight: 500; }
 .tt-foot { margin: 0; }
 @media (max-width: 420px) { .tt-row { grid-template-columns: minmax(0, 1fr) auto; } .tt-badge { grid-column: 1 / -1; justify-self: start; } }
+
+/* practice passage: the stopwatch turns gold after 20 minutes */
+.exam .ex-clockwrap.over { color: #b7791f; }
