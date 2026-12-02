@@ -110,7 +110,7 @@ if (cmd === "check") {
     delete a.file;
   }
   await put(`mocks/${m.id}/mock.json`, m, `Mock ${m.id}`);
-  await updateIndex("mocks/index.json", { id: m.id, title: m.title, date: m.date || new Date().toISOString().slice(0, 10), sections: ["listening", "reading", "writing", "speaking"].filter((s) => m[s]) });
+  await updateIndex("mocks/index.json", { id: m.id, title: m.title, date: m.date || new Date().toISOString().slice(0, 10), sections: ["listening", "reading", "writing", "speaking"].filter((s) => m[s]), ...(m.practice ? { practice: true } : {}) });
   console.log(`published ${m.id} (${m.title}): ${["listening", "reading", "writing", "speaking"].filter((s) => m[s]).join(", ")}`);
 } else if (cmd === "deck") {
   const d = readJson(arg); const errs = validateDeck(d); if (errs.length) { console.error("Not published:\n - " + errs.join("\n - ")); process.exit(1); }
