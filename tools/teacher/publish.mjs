@@ -80,7 +80,9 @@ function loadMock(folder) {
   return m;
 }
 async function updateIndex(path, entry) {
-  const list = (await fetchDec(path)) || [];
+  // read the live file through the API, not the raw CDN: the CDN lags minutes and two quick publishes would lose one
+  let list = [];
+  try { const r = spawnSync("gh", ["api", `repos/${OWNER}/${REPO}/contents/${path}?ref=${BRANCH}`, "-H", "Accept: application/vnd.github.raw+json"], { encoding: "utf8", maxBuffer: 20 * 1024 * 1024 }); if (r.status === 0 && r.stdout.trim()) list = (await decryptJson(JSON.parse(r.stdout), FEED_KEY)) || []; } catch {}
   const i = list.findIndex((x) => x.id === entry.id); if (i >= 0) list[i] = entry; else list.push(entry);
   await put(path, list, `Index: ${entry.id}`);
 }
