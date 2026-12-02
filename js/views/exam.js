@@ -91,10 +91,17 @@ function chrome(ctx, mock, section, row, { onTimeUp, showClock = true, extra = n
       h("li", null, "Submit hands in this part. The clock hands it in by itself when time is up.")),
     h("button", { class: "ex-btn dark", onclick: close }, "Close")));
   const hideBtn = h("button", { class: "ex-tool", onclick: () => { clockWrap.classList.toggle("hidden"); hideBtn.lastChild.textContent = clockWrap.classList.contains("hidden") ? "Show" : "Hide"; } }, icon("eye", 18), h("span", null, "Hide"));
+  // a practice passage can be started again at any moment: answers, highlights and the stopwatch back to zero
+  const restart = () => pop((close) => h("div", null, h("h3", null, "Start again?"),
+    h("p", null, "Your answers, highlights and time are cleared and the stopwatch starts from 0:00."),
+    h("div", { class: "row-actions" },
+      h("button", { class: "ex-btn dark", onclick: async () => { close(); await M.resetAttempt(mock.id, section); await M.startAttempt(mock.id, section, 24 * 60); ctx.rerender(); } }, "Start again"),
+      h("button", { class: "ex-btn", onclick: close }, "Cancel"))));
   const top = h("header", { class: "ex-top" },
     h("div", { class: "ex-left" }, h("span", { class: "ex-brand" }, "IELTS"), h("span", { class: "ex-cand" }, name)),
     h("div", { class: "ex-mid" }, showClock ? clockWrap : null),
     h("div", { class: "ex-right" }, extra,
+      mock.practice ? h("button", { class: "ex-tool", onclick: restart }, icon("repeat", 18), h("span", null, "Restart")) : null,
       h("button", { class: "ex-tool", onclick: settings }, icon("settings", 18), h("span", null, "Settings")),
       h("button", { class: "ex-tool", onclick: help }, h("b", { class: "ex-q" }, "?"), h("span", null, "Help")),
       showClock ? hideBtn : null));
