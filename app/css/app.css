@@ -1290,3 +1290,30 @@ nav a[data-tab="homework"][aria-current] .lb, nav a[data-tab="homework"].on .lb 
 .hl-bar .hl-dot.y { background: #ffe14d; } .hl-bar .hl-dot.g { background: #5fd98a; }
 .hl-bar .hl-dot.y:hover { background: #ffe14d; transform: scale(1.12); } .hl-bar .hl-dot.g:hover { background: #5fd98a; transform: scale(1.12); }
 .hl-bar .hl-anki { color: #9ec5ff; }
+
+/* Reading screen: blue glass buttons, iPhone style */
+.exam .ex-shell.reading { --gl-blue: #0a84ff; --gl-blue-2: #0064e0; --gl-tint: rgba(10, 132, 255, .11); --gl-edge: rgba(10, 132, 255, .28); --gl-ink: #0a63d1; }
+.exam .ex-shell.reading[data-colour="wb"], .exam .ex-shell.reading[data-colour="yb"] { --gl-tint: rgba(10, 132, 255, .22); --gl-edge: rgba(120, 180, 255, .45); --gl-ink: #9ccaff; }
+.exam .ex-shell.reading :is(.ex-qn, .ex-p, .ex-arrow, .ex-tool, .ex-review, .ex-clockwrap.tap) {
+  background: var(--gl-tint); border: 1px solid var(--gl-edge); color: var(--gl-ink); border-radius: 12px;
+  -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 1px 2px rgba(10, 60, 140, .08);
+  transition: transform .15s ease, background .2s ease, box-shadow .2s ease;
+}
+.exam .ex-shell.reading .ex-qn { width: 32px; height: 32px; border-radius: 10px; }
+.exam .ex-shell.reading :is(.ex-qn, .ex-p, .ex-arrow, .ex-tool, .ex-review):hover { background: color-mix(in srgb, var(--gl-blue) 18%, transparent); }
+.exam .ex-shell.reading :is(.ex-qn, .ex-arrow, .ex-submit):active { transform: scale(.94); }
+.exam .ex-shell.reading .ex-qn.done { text-decoration: none; background: color-mix(in srgb, var(--gl-blue) 22%, transparent); font-weight: 800; }
+.exam .ex-shell.reading .ex-qn.cur, .exam .ex-shell.reading .ex-p.on, .exam .ex-shell.reading .ex-submit {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gl-blue) 92%, #fff) 0%, var(--gl-blue-2) 100%); color: #fff; border: 1px solid rgba(255, 255, 255, .35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 6px 16px rgba(10, 132, 255, .30);
+}
+.exam .ex-shell.reading .ex-submit { border-radius: 14px; padding: 0 18px; font-weight: 700; }
+.exam .ex-shell.reading .ex-p span { opacity: .85; }
+.exam .ex-shell.reading .ex-arrow { border-radius: 50%; width: 44px; padding: 0; }
+.exam .ex-shell.reading .ex-tool { border-radius: 14px; }
+.exam .ex-shell.reading .ex-clockwrap.paused { color: #fff; background: linear-gradient(180deg, #4aa3ff, var(--gl-blue-2)); border-color: rgba(255, 255, 255, .4); }
+.exam .ex-shell.reading .ex-nav { background: color-mix(in srgb, var(--ex-bg) 78%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+/* the highlight bar: dark glass */
+.hl-bar { background: rgba(28, 30, 38, .72); -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%); border-radius: 14px; border: 1px solid rgba(255, 255, 255, .18); padding: 4px; }
+.hl-bar button { border-radius: 10px; }
