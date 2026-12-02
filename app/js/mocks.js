@@ -108,6 +108,11 @@ export async function startAttempt(mock, section, minutes) {
   return store.saveMock(row);
 }
 export async function saveAttempt(row) { return store.saveMock(row); }
+// a stopwatch's time: from the start, minus every paused stretch (and the one going on now)
+export function elapsedSec(row, now = Date.now()) {
+  const paused = (row.pausedMs || 0) + (row.pausedAt ? now - Date.parse(row.pausedAt) : 0);
+  return Math.max(0, Math.floor((now - Date.parse(row.startedAt) - paused) / 1000));
+}
 export function countWords(t) { return (String(t || "").trim().match(/\S+/g) || []).length; }
 
 // the teacher's estimate for a mock, if he has published one

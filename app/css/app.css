@@ -1273,3 +1273,10 @@ nav a[data-tab="homework"][aria-current] .lb, nav a[data-tab="homework"].on .lb 
 
 /* practice passage: the stopwatch turns gold after 20 minutes */
 .exam .ex-clockwrap.over { color: #b7791f; }
+
+/* the stopwatch can be tapped: pause and start */
+.exam .ex-clockwrap.tap { cursor: pointer; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--ex-line, #cfd2d6); user-select: none; }
+.exam .ex-clockwrap.tap:hover { background: var(--ex-soft, #f3f4f0); }
+.exam .ex-clockwrap.paused { color: #1f5bb4; border-color: #1f5bb4; animation: swpause 1.4s ease-in-out infinite; }
+@keyframes swpause { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .exam .ex-clockwrap.paused { animation: none; } }
