@@ -91,7 +91,11 @@ function timetable(ctx, today) {
   const strip = h("div", { class: "tt-week", "aria-hidden": "true" }, WEEK.map(([s], i) => h("span", { class: (rows.some((r) => r.day === i + 1) ? "on" : "") + (i + 1 === dowToday ? " now" : "") }, s)));
   return h("section", { class: "tt", "aria-label": "Lesson timetable" },
     h("div", { class: "tt-head" }, h("div", null, h("div", { class: "lesson-k" }, "Timetable"), h("h2", null, "Weekly lessons")), when),
-    strip, list, h("p", { class: "tt-foot small muted" }, "Tashkent time · online, link on the lesson card"));
+    strip, list,
+    store.lessonLink() ? h("div", { class: "tt-link" },
+      h("div", { class: "grow" }, h("div", { class: "small muted" }, "Lesson link · Google Meet"), h("a", { class: "tt-url", href: store.lessonLink(), target: "_blank", rel: "noopener" }, store.lessonLink().replace(/^https?:\/\//, ""))),
+      h("a", { class: "btn primary small", href: store.lessonLink(), target: "_blank", rel: "noopener" }, "Join")) : null,
+    h("p", { class: "tt-foot small muted" }, "Tashkent time"));
 }
 
 function lessonCard(ctx, today, lesson, homework) {
@@ -104,7 +108,7 @@ function lessonCard(ctx, today, lesson, homework) {
     focus ? h("p", { class: "lesson-focus" }, focus) : null,
     h("div", { class: "lesson-when" }, when, act));
   const upd = () => {
-    const ms = lesson.start - Date.now(), mins = Number(store.setting("lessonMinutes")) || 90, live = ms <= 15 * 60000 && ms > -mins * 60000;
+    const ms = lesson.start - Date.now(), mins = Number(store.setting("lessonMinutes")) || 90, live = ms <= 3 * 3600000 && ms > -mins * 60000;   // Join shows from three hours before
     when.textContent = ms > 0 ? `${time}, in ${countdownText(ms)}` : ms > -mins * 60000 ? `started at ${time}` : `was at ${time}`;
     act.replaceChildren(...(live && link ? [h("a", { class: "btn primary small", href: link, target: "_blank", rel: "noopener" }, "Join")] : []));
   };

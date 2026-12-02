@@ -273,7 +273,7 @@ export default async function handler(req, res) {
       if (!NUDGE_SECRET || b.secret !== NUDGE_SECRET) return send(res, 403, { ok: false, error: "secret" });
       const title = clip(b.title, 70), body = clip(b.body, 180); if (!title || !KV) return send(res, 400, { ok: false, error: "No title." });
       const bc = ((await kvJson("n85:bc")) || []).filter((x) => Date.now() - x.at < 20 * 3600000);
-      bc.push({ tag: clip(b.tag || `msg-${Date.now()}`, 40), title, body, url: /^#\/[\w/?=&.-]*$/.test(String(b.url || "")) ? b.url : "#/today", at: Date.now() });
+      bc.push({ tag: clip(b.tag || `msg-${Date.now()}`, 40), title, body, url: /^#\/[\w/?=&.-]*$/.test(String(b.url || "")) ? b.url : "#/today", at: Date.now(), ...(b.loud ? { loud: true, urgent: true } : {}) });
       await kv("SET", "n85:bc", JSON.stringify(bc.slice(-5)));
       // and straight away, to every phone that has not had it yet (night hours included: the teacher chose to send it now)
       const note = bc[bc.length - 1], ids = (await kv("SMEMBERS", "n85:ids")) || []; let sent = 0, skipped = 0;

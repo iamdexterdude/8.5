@@ -47,7 +47,7 @@ self.addEventListener("fetch", (e) => {
 // nudges: a note planned by the app on her phone, sent by the relay when its time comes
 self.addEventListener("push", (e) => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch {}
-  e.waitUntil(self.registration.showNotification(d.title || "8.5", { body: d.body || "", tag: d.tag || "eight", renotify: false, icon: "icons/icon-192.png", badge: "icons/favicon-32.png", data: { url: d.url || "#/today", tag: d.tag || "" } }));
+  e.waitUntil(self.registration.showNotification(d.title || "8.5", { body: d.body || "", tag: d.tag || "eight", renotify: !!d.loud, requireInteraction: !!d.loud, vibrate: d.loud ? [400, 120, 400, 120, 800, 200, 400] : undefined, silent: false, icon: "icons/icon-192.png", badge: "icons/favicon-32.png", data: { url: d.url || "#/today", tag: d.tag || "" } }));
 });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
