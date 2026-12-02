@@ -7,6 +7,7 @@ import * as hw from "../homework.js";
 import * as M from "../mocks.js";
 import { toast, chime } from "../ui.js";
 import { RAW } from "../feedkey.js";
+import { keep } from "./rooms.js";
 
 export const live = false;
 const MIN = { reading: 60, writing: 60 };
@@ -357,7 +358,7 @@ function marker(container, persist) {
   document.body.append(bar);
   const hide = () => { bar.hidden = true; };
   const place = (rect) => { bar.style.left = `${Math.max(8, Math.min(innerWidth - 220, rect.left + window.scrollX))}px`; bar.style.top = `${Math.max(8, rect.top + window.scrollY - 46)}px`; bar.hidden = false; };
-  const wrap = (range, note) => {
+  const wrap = (range, note, colour = "y") => {
     // wrap every text piece inside the selection, so a highlight can cross bold words or line ends
     const walker = document.createTreeWalker(range.commonAncestorContainer.nodeType === 3 ? range.commonAncestorContainer.parentNode : range.commonAncestorContainer, NodeFilter.SHOW_TEXT);
     const texts = []; let t; while ((t = walker.nextNode())) if (range.intersectsNode(t) && t.textContent.trim() && !t.parentElement.closest("input,select,textarea,button,.drop,.dchip")) texts.push(t);
@@ -367,7 +368,7 @@ function marker(container, persist) {
       if (node === range.startContainer) s = range.startOffset; if (node === range.endContainer) e = range.endOffset;
       if (e <= s) continue;
       const mid = node.splitText(s); mid.splitText(e - s);
-      const m = h("mark", { class: "hl" + (note ? " has-note" : "") }); if (note) m.dataset.note = note;
+      const m = h("mark", { class: "hl" + (colour === "g" ? " g" : "") + (note ? " has-note" : "") }); if (note) m.dataset.note = note;
       mid.replaceWith(m); m.append(mid); first ||= m;
     }
     return first;
@@ -381,9 +382,19 @@ function marker(container, persist) {
     document.querySelectorAll(".ex-pop").forEach((x) => x.remove()); document.body.append(p); ta.focus();
   };
   const clear = (m) => { document.querySelectorAll(`mark.hl[data-grp="${m.dataset.grp}"]`).forEach((x) => x.replaceWith(...x.childNodes)); container.normalize(); persist?.(); hide(); };
-  const act = (kind) => {
+  // a word or phrase straight into Anki (Reading words), with the sentence it came from on the back
+  const toAnki = () => {
+    const s = document.getSelection(); if (!s || s.isCollapsed) return hide();
+    const phrase = s.toString().replace(/\s+/g, " ").trim().replace(/^[^\w']+|[^\w']+$/g, "");
+    if (!phrase || phrase.length > 80) { toast(phrase ? "Choose a shorter phrase: a word or a few words." : "Select a word first."); return hide(); }
+    const block = s.anchorNode?.parentElement?.closest("p, li, div") || container;
+    const sentence = (block.textContent.replace(/\s+/g, " ").match(/[^.!?]*[.!?]?/g) || []).find((x) => x.toLowerCase().includes(phrase.toLowerCase()))?.trim() || "";
+    keep("reading", phrase, sentence).then((r) => toast(r.added ? `"${phrase}" is in Reading words.` : `"${phrase}" is already in Reading words.`)).catch(() => toast("Could not add it."));
+    s.removeAllRanges(); hide();
+  };
+  const act = (kind, colour = "y") => {
     const s = document.getSelection(); if (!s || s.isCollapsed || !container.contains(s.anchorNode)) return hide();
-    const grp = String(Date.now()), first = wrap(s.getRangeAt(0));
+    const grp = String(Date.now()), first = wrap(s.getRangeAt(0), null, colour);
     container.querySelectorAll("mark.hl:not([data-grp])").forEach((x) => (x.dataset.grp = grp));
     s.removeAllRanges(); hide(); persist?.();
     if (kind === "note" && first) noteBox(first);
@@ -392,7 +403,12 @@ function marker(container, persist) {
     const s = document.getSelection();
     if (s && !s.isCollapsed && container.contains(s.anchorNode) && !s.anchorNode.parentElement?.closest("input,textarea")) {
       if (e?.type === "contextmenu") e.preventDefault();
-      bar.replaceChildren(h("button", { onmousedown: (x) => x.preventDefault(), onclick: () => act("hl") }, "Highlight"), h("button", { onmousedown: (x) => x.preventDefault(), onclick: () => act("note") }, "Notes"));
+      const nd = (x) => x.preventDefault();
+      bar.replaceChildren(
+        h("button", { class: "hl-dot y", "aria-label": "Yellow highlight", title: "Yellow", onmousedown: nd, onclick: () => act("hl", "y") }),
+        h("button", { class: "hl-dot g", "aria-label": "Green highlight", title: "Green", onmousedown: nd, onclick: () => act("hl", "g") }),
+        h("button", { onmousedown: nd, onclick: () => act("note") }, "Notes"),
+        h("button", { class: "hl-anki", onmousedown: nd, onclick: toAnki }, "+ Anki"));
       place(s.getRangeAt(0).getBoundingClientRect());
     } else if (e?.type !== "contextmenu") hide();
   };
@@ -401,7 +417,10 @@ function marker(container, persist) {
   container.addEventListener("contextmenu", offer);
   container.addEventListener("click", (e) => {
     const m = e.target.closest("mark.hl"); if (!m || !document.getSelection().isCollapsed) return;
-    bar.replaceChildren(h("button", { onclick: () => { hide(); noteBox(m); } }, m.dataset.note ? "Read note" : "Notes"), h("button", { onclick: () => clear(m) }, "Clear"));
+    const recolour = (c) => { document.querySelectorAll(`mark.hl[data-grp="${m.dataset.grp}"]`).forEach((x) => x.classList.toggle("g", c === "g")); persist?.(); hide(); };
+    bar.replaceChildren(
+      h("button", { class: "hl-dot y", "aria-label": "Make it yellow", onclick: () => recolour("y") }), h("button", { class: "hl-dot g", "aria-label": "Make it green", onclick: () => recolour("g") }),
+      h("button", { onclick: () => { hide(); noteBox(m); } }, m.dataset.note ? "Read note" : "Notes"), h("button", { onclick: () => clear(m) }, "Clear"));
     place(m.getBoundingClientRect());
   });
   const off = (e) => { if (!bar.contains(e.target) && !container.contains(e.target)) hide(); };
@@ -569,7 +588,10 @@ function resultScreen(mock, section, row) {
   } else {
     box.append(h("p", { class: "lead" }, `${(row.recordings || []).length} recordings`), h("p", { class: "muted" }, row.sent === "sent" ? "They are with your teacher. The band comes from him." : "Saved. They will be sent when you are online."), h("p", { class: "muted" }, leaveLine));
   }
-  const next = M.SECTIONS[M.SECTIONS.indexOf(section) + 1];
+  const next = mock.practice ? null : M.SECTIONS[M.SECTIONS.indexOf(section) + 1];
+  if (mock.practice) box.append(h("div", { class: "row-actions", style: { marginTop: "18px" } },
+    h("button", { class: "btn primary", onclick: async (e) => { e.currentTarget.disabled = true; await M.resetAttempt(mock.id, section); location.hash = `#/exam/${encodeURIComponent(mock.id)}/${section}`; dispatchEvent(new HashChangeEvent("hashchange")); } }, "Start again"),
+    h("a", { class: "btn quiet", href: `#/review/${encodeURIComponent(mock.id)}` }, "Feedback & review")));
   box.append(h("div", { class: "row-actions", style: { marginTop: "18px" } }, next ? h("a", { class: "btn primary", href: `#/exam/${encodeURIComponent(mock.id)}/${next}` }, `Next: ${M.LABEL[next]}`) : h("a", { class: "btn primary", href: "#/progress" }, "See your progress"), h("a", { class: "btn", href: "#/mock" }, "Back to Mock")));
   return box;
 }
