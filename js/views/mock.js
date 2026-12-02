@@ -31,7 +31,7 @@ function mockCard(m) {
     let state, right = null;
     if (a?.status === "done") {
       state = "done";
-      if (m.practice) { const t = Math.round((Date.parse(a.finishedAt) - Date.parse(a.startedAt)) / 60000); right = h("span", { class: "num" }, h("b", null, `${a.raw}/${a.total}`), h("span", { class: "faint" }, ` · ${t} min`)); }
+      if (m.practice) { const t = Math.round((a.elapsed ?? (Date.parse(a.finishedAt) - Date.parse(a.startedAt)) / 1000) / 60); right = h("span", { class: "num" }, h("b", null, `${a.raw}/${a.total}`), h("span", { class: "faint" }, ` · ${t} min`)); }
       else if (s === "listening" || s === "reading") right = h("span", { class: "num" }, h("b", null, a.band?.toFixed?.(1) ?? "–"), h("span", { class: "faint" }, ` · ${a.raw}/${a.total}`));
       else if (est?.[s]?.band != null) right = h("span", { class: "num" }, h("b", null, est[s].band.toFixed(1)), h("span", { class: "faint" }, " · from your teacher"));
       else right = h("span", { class: "faint small" }, "Being marked…");

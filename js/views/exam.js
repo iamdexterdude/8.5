@@ -99,10 +99,10 @@ function chrome(ctx, mock, section, row, { onTimeUp, showClock = true, extra = n
       showClock ? hideBtn : null));
   let warned = new Set(), timer = null;
   const tick = () => {
-    if (mock.stopwatch) {   // a practice passage: a stopwatch from 0:00, no time limit; it turns gold after 20 minutes
-      const up = Math.max(0, Math.floor((Date.now() - Date.parse(row.startedAt)) / 1000));
-      clock.textContent = `${Math.floor(up / 60)}:${String(up % 60).padStart(2, "0")}`;
-      clockWrap.classList.toggle("over", up >= 20 * 60); return;
+    if (mock.stopwatch) {   // a practice passage: a stopwatch from 0:00, no time limit; it turns gold after 20 minutes; a tap pauses it
+      const up = M.elapsedSec(row);
+      clock.textContent = `${Math.floor(up / 60)}:${String(up % 60).padStart(2, "0")}${row.pausedAt ? " · paused" : ""}`;
+      clockWrap.classList.toggle("over", up >= 20 * 60); clockWrap.classList.toggle("paused", !!row.pausedAt); return;
     }
     if (!row.deadline) return;
     const left = Math.max(0, Math.round((Date.parse(row.deadline) - Date.now()) / 1000));
@@ -112,6 +112,12 @@ function chrome(ctx, mock, section, row, { onTimeUp, showClock = true, extra = n
     if (left === 0) { clearInterval(timer); onTimeUp?.(); }
   };
   if (showClock) { tick(); timer = setInterval(tick, 500); ctx.onLeave(() => clearInterval(timer)); }
+  if (mock.stopwatch) {
+    clockWrap.setAttribute("role", "button"); clockWrap.tabIndex = 0; clockWrap.title = "Pause or start the stopwatch"; clockWrap.classList.add("tap");
+    const toggle = () => { if (row.pausedAt) { row.pausedMs = (row.pausedMs || 0) + (Date.now() - Date.parse(row.pausedAt)); row.pausedAt = null; } else row.pausedAt = new Date().toISOString(); M.saveAttempt(row); tick(); };
+    clockWrap.addEventListener("click", toggle);
+    clockWrap.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+  }
   // leaving the screen is counted
   let save = debounce(() => M.saveAttempt(row), 800);
   const mark = (kind) => { row.leaves = (row.leaves || 0) + 1; row.events = [...(row.events || []), { t: new Date().toISOString(), kind }].slice(-60); save(); };
@@ -453,6 +459,7 @@ function audioPane(ctx, mock, sec, row, save, onDone, vol) {
 }
 
 async function finishLR(mock, section, row, { auto = false } = {}) {
+  if (mock.stopwatch) { row.elapsed = M.elapsedSec(row); if (row.pausedAt) { row.pausedMs = (row.pausedMs || 0) + (Date.now() - Date.parse(row.pausedAt)); row.pausedAt = null; } }
   row.status = "done"; row.finishedAt = new Date().toISOString(); row.auto = auto;
   if (section === "listening" || section === "reading") {
     const r = M.mark(mock[section], mock[section].answers || {}, row.responses);
@@ -552,7 +559,7 @@ function resultScreen(mock, section, row) {
   const leaveLine = leaves === 0 ? "You stayed on the screen the whole time. That is exactly how the real test goes." : leaves === 1 ? "You left the screen once. In the real room there is no leaving; next time, let nothing pull you out." : `You left the screen ${leaves} times. In the real room that is not possible. Practise the staying as much as the answering.`;
   box.append(h("div", { class: "kicker" }, mock.title || mock.id), h("h1", null, `${M.LABEL[section]} handed in`));
   if (section === "listening" || section === "reading") {
-    if (mock.stopwatch) { const s = Math.round((Date.parse(row.finishedAt) - Date.parse(row.startedAt)) / 1000); box.append(h("div", { class: "res-band num" }, h("b", null, `${row.raw}/${row.total}`), h("span", null, `correct · ${Math.floor(s / 60)} min ${s % 60} s`))); }
+    if (mock.stopwatch) { const s = row.elapsed ?? Math.round((Date.parse(row.finishedAt) - Date.parse(row.startedAt)) / 1000); box.append(h("div", { class: "res-band num" }, h("b", null, `${row.raw}/${row.total}`), h("span", null, `correct · ${Math.floor(s / 60)} min ${s % 60} s`))); }
     else box.append(h("div", { class: "res-band num" }, h("b", null, row.band?.toFixed(1)), h("span", null, `band · ${row.raw} of ${row.total} correct`)));
     box.append(h("p", { class: "muted" }, leaveLine));
     const list = h("ol", { class: "answers" }, (row.detail || []).map((d) => h("li", { class: d.ok ? "ok" : "no" }, h("span", { class: "n num" }, d.n), h("span", { class: "mine" }, d.mine || "—"), d.ok ? null : h("span", { class: "key" }, d.key))));
