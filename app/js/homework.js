@@ -108,9 +108,20 @@ const STUDENT_OPS = new Set(["upload", "notify", "report", "push-sub", "push-off
 // the teacher's own phone or PC (set once Teacher mode is opened on it): it never reports, shares or submits as a student
 // the lesson settings the rest of the app reads (store.classConfig), always made from the latest class settings,
 // so a new field (a timetable, a cancelled lesson) reaches every phone even when the settings file itself did not change
-export const classConfigOf = (cv) => (cv ? { lessonDays: cv.lessonDays, lessonEvery: cv.lessonEvery, lessonFrom: cv.lessonFrom, lessonTime: cv.lessonTime, lessonLink: cv.lessonLink, extraLessons: cv.extraLessons || [], skipLessons: cv.skipLessons || [], lessonSchedule: cv.lessonSchedule || null } : null);
+export const classConfigOf = (cv) => (cv ? { lessonDays: cv.lessonDays, lessonEvery: cv.lessonEvery, lessonFrom: cv.lessonFrom, lessonTime: cv.lessonTime, lessonLink: cv.lessonLink, extraLessons: cv.extraLessons || [], skipLessons: cv.skipLessons || [], lessonSchedule: cv.lessonSchedule || null, vibe: cv.vibe || null } : null);
 export async function syncClassConfig(cv) { const next = classConfigOf(cv); if (JSON.stringify(next) !== JSON.stringify(store.S.kv.classConfig ?? null)) await store.setSetting("classConfig", next); }
 export const RELAY_URL = RELAY;
+// the app's look, set by the teacher for the whole class: "vice" (neon sunset) or none. A short title card the first time it switches on.
+export function applyVibe(v = store.S.kv.classConfig?.vibe || null) {
+  const root = document.documentElement, was = root.dataset.vibe || null;
+  if (v) root.dataset.vibe = v; else delete root.dataset.vibe;
+  let seen = null; try { seen = localStorage.getItem("eight-vibe-seen"); } catch {}
+  if (v === "vice" && seen !== "vice" && was !== "vice") {
+    const el = document.createElement("div"); el.className = "vice-intro"; el.innerHTML = "<b>Vice Night<small>8.5 · after dark</small></b>";
+    document.body.append(el); setTimeout(() => el.remove(), 2100);
+  }
+  try { localStorage.setItem("eight-vibe-seen", v || ""); } catch {}
+}
 export const teacherDevice = () => { try { return localStorage.getItem("eight-teacher-device") === "1"; } catch { return false; } };
 export const studentName = () => viewingAs() || store.setting("name") || "";   // the name she chose on her device; the class settings carry none
 // the class list in the settings (ids like "muslima"); a device under any other name is a test, and takes no part in sharing or reports

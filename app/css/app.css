@@ -1382,3 +1382,108 @@ nav a[data-tab="homework"][aria-current] .lb, nav a[data-tab="homework"].on .lb 
 @keyframes fd-nudge { 50% { transform: scale(1.06); } }
 .fd-joinsheet .fd-join { margin-top: 14px; }
 @media (prefers-reduced-motion: reduce) { .fd-face, .fd-sheets, .fd-bar i { transition: none; } .fd-join.asked .fd-join-act .quiet { animation: none; } }
+
+/* =====================================================================================================
+   VICE NIGHT: neon-sunset vibe (teacher's switch in Class settings). Hot pink, sunset orange, cyan,
+   a synthwave sun over a grid horizon, palm silhouettes, chrome-italic headings. The exam screens keep
+   the real IELTS look.
+   ===================================================================================================== */
+:root[data-vibe="vice"] {
+  --bg: #12082A; --surface: rgba(34, 16, 70, .78); --surface-2: rgba(52, 24, 98, .7); --line: rgba(255, 79, 163, .28); --glass: rgba(26, 12, 56, .72);
+  --text: #FFF4FB; --text-2: #E9C9FF; --text-3: #B79AD6;
+  --accent: #FF2E93; --accent-ink: #FFFFFF; --accent-soft: rgba(255, 46, 147, .2);
+  --turq: #20F0E8; --turq-soft: rgba(32, 240, 232, .14); --gold: #FFB23F; --gold-soft: rgba(255, 178, 63, .16);
+  --danger: #FF5A6E; --ok: #3DFFB0; --ok-soft: rgba(61, 255, 176, .14); --warn: #FFB23F;
+  --shadow: 0 0 0 1px rgba(255, 46, 147, .12), 0 14px 40px -10px rgba(255, 46, 147, .35);
+  --vice-grad: linear-gradient(100deg, #FF2E93 0%, #FF6A3D 45%, #FFD23F 100%);
+  --vice-cool: linear-gradient(100deg, #20F0E8, #7B5CFF 60%, #FF2E93);
+  color-scheme: dark;
+}
+:root[data-vibe="vice"] body { background: var(--bg); }
+/* the sky: dusk at the top, a striped sun sinking into the horizon */
+:root[data-vibe="vice"] body::before {
+  inset: 0; animation: none;
+  background:
+    radial-gradient(circle at 50% 74%, transparent 0 21vmin, rgba(255, 46, 147, .0) 21vmin),
+    radial-gradient(120% 70% at 50% 100%, rgba(255, 106, 61, .55), transparent 60%),
+    linear-gradient(180deg, #0B0420 0%, #2A0B4E 38%, #6B1366 62%, #C2266F 78%, #FF6A3D 92%, #FFB23F 100%);
+}
+:root[data-vibe="vice"] #app::before {   /* the sun */
+  content: ""; position: fixed; z-index: -1; pointer-events: none; left: 50%; bottom: 14vh; width: 54vmin; height: 54vmin; transform: translateX(-50%);
+  border-radius: 50%; background: linear-gradient(180deg, #FFE45C 0%, #FF9A3D 45%, #FF2E93 100%);
+  -webkit-mask: linear-gradient(180deg, #000 0 52%, transparent 52% 55%, #000 55% 63%, transparent 63% 67%, #000 67% 74%, transparent 74% 79%, #000 79% 85%, transparent 85% 91%, #000 91%);
+          mask: linear-gradient(180deg, #000 0 52%, transparent 52% 55%, #000 55% 63%, transparent 63% 67%, #000 67% 74%, transparent 74% 79%, #000 79% 85%, transparent 85% 91%, #000 91%);
+  filter: drop-shadow(0 0 40px rgba(255, 46, 147, .6)); opacity: .9; animation: vice-sun 9s ease-in-out infinite alternate; }
+@keyframes vice-sun { to { transform: translateX(-50%) translateY(2vh); filter: drop-shadow(0 0 60px rgba(255, 120, 61, .75)); } }
+/* the ground: a neon grid running to the horizon, and palms either side */
+:root[data-vibe="vice"] body::after {
+  content: ""; position: fixed; z-index: -1; pointer-events: none; left: -50%; right: -50%; bottom: 0; height: 22vh;
+  background:
+    linear-gradient(180deg, #12082A 0%, transparent 30%),
+    repeating-linear-gradient(90deg, rgba(32, 240, 232, .55) 0 2px, transparent 2px 70px),
+    repeating-linear-gradient(180deg, rgba(255, 46, 147, .7) 0 2px, transparent 2px 34px),
+    #160A33;
+  transform: perspective(260px) rotateX(58deg); transform-origin: 50% 100%; animation: vice-road 2.4s linear infinite; }
+@keyframes vice-road { to { background-position: 0 0, 0 0, 0 34px, 0 0; } }
+:root[data-vibe="vice"] #app::after {   /* palms */
+  content: ""; position: fixed; z-index: -1; pointer-events: none; inset: auto 0 0 0; height: 46vh;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 400'%3E%3Cg fill='%230A0318'%3E%3Cpath d='M96 400c4-90 10-170 34-262l8 2c-22 92-28 172-30 260z'/%3E%3Cpath d='M134 140c-30-30-80-36-118-16 40-6 78 4 112 26zM134 140c10-40 46-70 88-74-34 16-62 42-80 80zM134 140c36-16 76-8 100 18-30-14-62-16-96-8zM134 140c-36 2-70 26-84 62 20-30 50-48 84-56zM134 140c-6-38-36-70-74-82 30 20 52 50 66 86zM134 140c22 22 32 56 24 92-4-34-14-62-32-86z'/%3E%3C/g%3E%3C/svg%3E") left -30px bottom 0 / auto 100% no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 400'%3E%3Cg fill='%230A0318' transform='translate(200 0) scale(-1 1)'%3E%3Cpath d='M96 400c4-90 10-170 34-262l8 2c-22 92-28 172-30 260z'/%3E%3Cpath d='M134 140c-30-30-80-36-118-16 40-6 78 4 112 26zM134 140c10-40 46-70 88-74-34 16-62 42-80 80zM134 140c36-16 76-8 100 18-30-14-62-16-96-8zM134 140c-36 2-70 26-84 62 20-30 50-48 84-56zM134 140c-6-38-36-70-74-82 30 20 52 50 66 86zM134 140c22 22 32 56 24 92-4-34-14-62-32-86z'/%3E%3C/g%3E%3C/svg%3E") right -40px bottom 0 / auto 82% no-repeat;
+  opacity: .95; }
+/* the page sits on a dark veil so text stays easy to read over the sunset */
+:root[data-vibe="vice"] main#view { position: relative; }
+:root[data-vibe="vice"] main#view::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(18, 8, 42, .35), rgba(18, 8, 42, .62) 55%, rgba(18, 8, 42, .2)); }
+
+/* type: heavy italic, chrome-sunset gradient, a neon glow */
+:root[data-vibe="vice"] h1 { font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: .01em; transform: skewX(-6deg); transform-origin: left;
+  background: var(--vice-grad); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #5A0B4D) drop-shadow(0 0 18px rgba(255, 46, 147, .45)); }
+:root[data-vibe="vice"] h2 { font-weight: 800; font-style: italic; letter-spacing: .01em; }
+:root[data-vibe="vice"] .kicker { color: var(--turq); text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 700; text-shadow: 0 0 10px rgba(32, 240, 232, .55); }
+
+/* cards: dark glass with a neon edge */
+:root[data-vibe="vice"] :is(.mockcard, .card, .section, .tcard, .hwcard, .task, .fd-join, .donebar) { background: var(--surface); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); border-color: var(--line); }
+:root[data-vibe="vice"] .mockcard { box-shadow: var(--shadow); }
+
+/* buttons: sunset gradient, glowing; quiet ones in neon outline */
+:root[data-vibe="vice"] .btn.primary { background: var(--vice-grad); color: #2A0620; border: 0; font-weight: 800; box-shadow: 0 0 0 1px rgba(255, 210, 63, .4), 0 8px 26px -6px rgba(255, 46, 147, .8); text-shadow: 0 1px 0 rgba(255, 255, 255, .35); }
+:root[data-vibe="vice"] .btn.primary:hover { filter: brightness(1.08) saturate(1.1); }
+:root[data-vibe="vice"] .btn:not(.primary) { border-color: rgba(32, 240, 232, .45); color: var(--text); background: rgba(32, 240, 232, .06); }
+
+/* the tab bar: a night-club strip */
+:root[data-vibe="vice"] .nav { background: rgba(12, 4, 30, .82); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); border-top: 1px solid transparent; border-image: var(--vice-cool) 1; }
+:root[data-vibe="vice"] .nav a[aria-current="page"] { color: #fff; text-shadow: 0 0 10px rgba(255, 46, 147, .9); }
+:root[data-vibe="vice"] .nav a[aria-current="page"] .ic { background: var(--vice-grad); color: #2A0620; box-shadow: 0 0 18px rgba(255, 46, 147, .7); }
+
+/* folders, rows, bars pick up the neon */
+:root[data-vibe="vice"] .fd-face { box-shadow: 0 0 0 1px rgba(255, 255, 255, .25), 0 14px 34px -10px var(--fd-a), 0 0 28px -6px var(--fd-b); }
+:root[data-vibe="vice"] .t-blue { --fd-a: #1C7BFF; --fd-b: #20F0E8; } :root[data-vibe="vice"] .t-violet { --fd-a: #FF2E93; --fd-b: #FFB23F; }
+:root[data-vibe="vice"] .mc-row:hover { background: rgba(255, 46, 147, .1); }
+:root[data-vibe="vice"] .pill { border: 1px solid rgba(32, 240, 232, .4); }
+:root[data-vibe="vice"] a:not(.btn):not(.mc-row):not(.row):not(.fd-tile):not([class*="nav"]) { color: var(--turq); }
+:root[data-vibe="vice"] ::selection { background: #FF2E93; color: #fff; }
+
+/* a one-time "loading screen" flash when the vibe switches on */
+.vice-intro { position: fixed; inset: 0; z-index: 99; display: grid; place-items: center; pointer-events: none; background: radial-gradient(circle at 50% 60%, rgba(255, 46, 147, .5), #0B0420 70%); animation: vice-intro 1.9s ease forwards; }
+.vice-intro b { font: 800 italic clamp(40px, 12vw, 92px)/1 var(--f-display); text-transform: uppercase; transform: skewX(-8deg); background: var(--vice-grad); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 0 #5A0B4D) drop-shadow(0 0 30px rgba(255, 46, 147, .8)); animation: vice-zoom 1.9s cubic-bezier(.2, .8, .2, 1) forwards; text-align: center; }
+.vice-intro b small { display: block; font-size: .3em; letter-spacing: .3em; margin-top: .3em; }
+@keyframes vice-intro { 0%, 70% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+@keyframes vice-zoom { from { transform: skewX(-8deg) scale(1.6); letter-spacing: .3em; opacity: 0; } 30% { opacity: 1; } to { transform: skewX(-8deg) scale(1); letter-spacing: 0; } }
+
+/* the teacher's switch */
+.vibe-card { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 16px; border-radius: 18px; margin-top: 16px; color: #fff;
+  background: linear-gradient(120deg, #2A0B4E, #C2266F 60%, #FF6A3D); box-shadow: 0 12px 30px -12px #FF2E93; }
+.vibe-card .grow { flex: 1 1 200px; min-width: 0; } .vibe-card p { margin: 4px 0 0; opacity: .9; font-size: 14px; }
+.vibe-card b { font: 800 italic 20px/1.1 var(--f-display); text-transform: uppercase; }
+.vibe-sw { position: relative; width: 62px; height: 36px; border-radius: 18px; border: 0; background: rgba(255, 255, 255, .25); cursor: pointer; flex: none; transition: background .3s; }
+.vibe-sw::after { content: ""; position: absolute; top: 4px; left: 4px; width: 28px; height: 28px; border-radius: 50%; background: #fff; transition: transform .35s var(--ease); box-shadow: 0 2px 6px rgba(0, 0, 0, .3); }
+.vibe-sw[aria-checked="true"] { background: #FFD23F; } .vibe-sw[aria-checked="true"]::after { transform: translateX(26px); }
+.vibe-sw:disabled { opacity: .6; }
+
+@media (prefers-reduced-motion: reduce) { :root[data-vibe="vice"] #app::before, :root[data-vibe="vice"] body::after { animation: none; } .vice-intro { display: none; } }
+/* Today's header card in Vice Night: a night drive, magenta to violet, cyan edge */
+:root[data-vibe="vice"] .todayv .sky { background: linear-gradient(135deg, rgba(42, 11, 78, .92), rgba(194, 38, 111, .82) 70%, rgba(255, 106, 61, .8)) !important; border: 1px solid rgba(32, 240, 232, .35); box-shadow: 0 0 30px -8px rgba(255, 46, 147, .7); color: #fff; }
+:root[data-vibe="vice"] .todayv .sky > *:not(h1) { color: #FFE9F6; }
+:root[data-vibe="vice"] .todayv .sky::before, :root[data-vibe="vice"] .todayv .sky::after { opacity: .25; }
+:root[data-vibe="vice"] .todayv .sky > svg { opacity: .2; mix-blend-mode: screen; }
+:root[data-vibe="vice"] .todayv .sky .ikat { opacity: .14 !important; filter: hue-rotate(250deg) saturate(1.6); }

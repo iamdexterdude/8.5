@@ -290,7 +290,15 @@ function classTab(ctx) {
   const nout = h("div", { class: "small muted", "aria-live": "polite" });
   const p1 = h("input", { type: "password", "aria-label": "New password", autocomplete: "new-password" }), p2 = h("input", { type: "password", "aria-label": "Repeat the new password", autocomplete: "new-password" });
   const pwOut = h("div", { class: "small muted", "aria-live": "polite" });
-  return h("div", null,
+  // the vibe switch: the whole class's app in the neon-sunset look, or back to normal
+  const vibeOn = () => (cfgOf().vibe || hw.F.config?.vibe) === "vice";
+  const vout = h("div", { class: "small", "aria-live": "polite", style: { marginTop: "6px", opacity: .9 } });
+  const vsw = h("button", { class: "vibe-sw", role: "switch", "aria-checked": String(vibeOn()), "aria-label": "Vice Night look for everyone",
+    onclick: async () => { const on = !vibeOn(); vsw.disabled = true; vsw.setAttribute("aria-checked", String(on));
+      await publishConfig({ vibe: on ? "vice" : null }, vout, on ? "On for everyone. Phones switch the next time the app opens." : "Off. Back to the normal look.");
+      await hw.syncClassConfig({ ...(hw.F.config || {}), vibe: on ? "vice" : null }); hw.applyVibe(on ? "vice" : null); vsw.disabled = false; } });
+  const vibeCard = h("div", { class: "vibe-card" }, h("div", { class: "grow" }, h("b", null, "Vice Night"), h("p", null, "Neon sunset look for the whole class: pink and orange sky, palm trees, glowing buttons. Exams keep the real IELTS screens."), vout), vsw);
+  return h("div", null, vibeCard,
     h("section", { class: "section", style: { marginTop: 0 } }, h("div", { class: "shead" }, h("h2", null, "Her link")),
       h("div", { class: "row-actions" }, h("input", { type: "text", readOnly: true, value: SITE, "aria-label": "Student link", style: { maxWidth: "360px" }, onfocus: (e) => e.target.select() }), h("button", { class: "btn small", onclick: () => { navigator.clipboard?.writeText(SITE); toast("Copied."); } }, "Copy"))),
     h("section", { class: "section" }, h("div", { class: "shead" }, h("h2", null, "The class")),
