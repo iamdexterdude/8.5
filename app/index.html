@@ -94,6 +94,43 @@
       #splash #sp-eight { display: none; } #splash #sp-line, #splash .hint { animation: sp-rise .4s ease forwards; }
       #splash { transition: opacity .4s; } #splash.out { clip-path: none; opacity: 0; }
     }
+    /* ---------- Vice Night loading screen (when the teacher has the vibe on): a sunset city, original art ---------- */
+    #splash.vice { background: linear-gradient(180deg, #0B0420 0%, #2A0B4E 34%, #6B1366 56%, #C2266F 70%, #FF6A3D 82%, #FFB23F 90%, #12082A 90.2%); }
+    #splash.vice .glow, #splash.vice .ikat { display: none; }
+    #splash.vice .vsun { position: absolute; left: 50%; bottom: 10%; width: 62vmin; height: 62vmin; margin-left: -31vmin; border-radius: 50%; z-index: 0;
+      background: linear-gradient(180deg, #FFE45C 0%, #FF9A3D 45%, #FF2E93 100%);
+      -webkit-mask: linear-gradient(180deg, #000 0 50%, transparent 50% 54%, #000 54% 62%, transparent 62% 66%, #000 66% 73%, transparent 73% 78%, #000 78% 84%, transparent 84% 90%, #000 90%);
+              mask: linear-gradient(180deg, #000 0 50%, transparent 50% 54%, #000 54% 62%, transparent 62% 66%, #000 66% 73%, transparent 73% 78%, #000 78% 84%, transparent 84% 90%, #000 90%);
+      filter: drop-shadow(0 0 50px rgba(255, 46, 147, .7)); animation: v-sunrise 2.4s cubic-bezier(.2, .8, .2, 1) both, v-pulse 5s ease-in-out 2.4s infinite alternate; }
+    #splash.vice .vcity { position: absolute; left: 0; right: 0; bottom: 10%; height: 30vh; z-index: 1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 200' preserveAspectRatio='none'%3E%3Cpath fill='%23180630' d='M0 200V140h30v-30h22v40h18V90h26v-20h10v20h20v60h16v-80h30v-40h8v40h22v110h20V120h34V60h14V30h6v30h14v90h18v-50h28v60h16V80h10V50h20v30h12v80h20v-60h30v40h18V70h12V20h4v50h12v100h22v-40h26v50h20V90h30v60h16v-30h20v-60h10v60h24v80h18v-50h32v60z'/%3E%3Cg fill='%23FF2E93' opacity='.75'%3E%3Crect x='112' y='80' width='4' height='4'/%3E%3Crect x='250' y='70' width='4' height='4'/%3E%3Crect x='262' y='90' width='4' height='4'/%3E%3Crect x='430' y='60' width='4' height='4'/%3E%3Crect x='560' y='80' width='4' height='4'/%3E%3C/g%3E%3Cg fill='%2320F0E8' opacity='.7'%3E%3Crect x='180' y='110' width='4' height='4'/%3E%3Crect x='330' y='120' width='4' height='4'/%3E%3Crect x='470' y='90' width='4' height='4'/%3E%3Crect x='690' y='100' width='4' height='4'/%3E%3C/g%3E%3C/svg%3E") bottom / 100% 100% no-repeat;
+      animation: v-up 1.6s cubic-bezier(.2, .8, .2, 1) .3s both; }
+    #splash.vice .vgrid { position: absolute; left: -50%; right: -50%; bottom: 0; height: 10%; z-index: 1; transform: perspective(200px) rotateX(55deg); transform-origin: 50% 100%;
+      background: repeating-linear-gradient(90deg, rgba(32, 240, 232, .7) 0 2px, transparent 2px 60px), repeating-linear-gradient(180deg, rgba(255, 46, 147, .85) 0 2px, transparent 2px 22px), #160A33; animation: v-road 1.2s linear infinite; }
+    #splash.vice .vpalm { position: absolute; bottom: 8%; z-index: 2; height: 52vh; width: 26vh; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 400'%3E%3Cg fill='%230A0318'%3E%3Cpath d='M96 400c4-90 10-170 34-262l8 2c-22 92-28 172-30 260z'/%3E%3Cpath d='M134 140c-30-30-80-36-118-16 40-6 78 4 112 26zM134 140c10-40 46-70 88-74-34 16-62 42-80 80zM134 140c36-16 76-8 100 18-30-14-62-16-96-8zM134 140c-36 2-70 26-84 62 20-30 50-48 84-56zM134 140c-6-38-36-70-74-82 30 20 52 50 66 86zM134 140c22 22 32 56 24 92-4-34-14-62-32-86z'/%3E%3C/g%3E%3C/svg%3E") bottom / contain no-repeat; transform-origin: 50% 100%; animation: v-sway 6s ease-in-out infinite alternate; }
+    #splash.vice .vpalm.l { left: -4vh; } #splash.vice .vpalm.r { right: -6vh; height: 42vh; transform: scaleX(-1); animation-name: v-sway-r; }
+    #splash.vice .stage { z-index: 4; }
+    #splash.vice svg.mark { filter: drop-shadow(0 4px 0 #5A0B4D) drop-shadow(0 0 22px rgba(255, 46, 147, .8)); }
+    #splash.vice .dot { fill: #20F0E8; filter: drop-shadow(0 0 12px rgba(32, 240, 232, .9)); }
+    #splash.vice .lines > p { color: #FFE9F6; text-shadow: 0 2px 12px rgba(42, 6, 32, .8); font-style: italic; }
+    #splash.vice .lines b { color: #FFD23F; }
+    #splash.vice .bar { left: max(18px, env(safe-area-inset-left)); margin: 0; width: 150px; bottom: max(28px, env(safe-area-inset-bottom)); height: 4px; background: rgba(255, 255, 255, .18); z-index: 5; }
+    #splash.vice .bar i { background: linear-gradient(90deg, #FF2E93, #FF6A3D, #FFD23F); box-shadow: 0 0 10px #FF2E93; }
+    #splash.vice .hint { z-index: 5; color: #FFE9F6; text-shadow: 0 0 8px #FF2E93; }
+    #splash.vice .vload { position: absolute; z-index: 5; left: max(18px, env(safe-area-inset-left)); bottom: calc(max(28px, env(safe-area-inset-bottom)) + 26px); right: 70px; display: grid; gap: 6px; }
+    #splash.vice .vload b { font: 800 italic 13px/1 "Bricolage", system-ui, sans-serif; letter-spacing: .3em; color: #20F0E8; text-shadow: 0 0 10px #20F0E8; }
+    #splash.vice .vload span { font: 500 13px/1.35 "Instrument", system-ui, sans-serif; color: #fff; max-width: 34ch; text-shadow: 0 1px 6px rgba(0, 0, 0, .7); opacity: 0; animation: v-tip .6s ease .8s forwards; }
+    #splash.vice .vspin { position: absolute; z-index: 5; right: max(20px, env(safe-area-inset-right)); bottom: max(22px, env(safe-area-inset-bottom)); width: 34px; height: 34px; border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, .15); border-top-color: #FF2E93; border-right-color: #FFB23F; animation: v-spin .9s linear infinite; box-shadow: 0 0 14px rgba(255, 46, 147, .6); }
+    #splash:not(.vice) .vsun, #splash:not(.vice) .vcity, #splash:not(.vice) .vgrid, #splash:not(.vice) .vpalm, #splash:not(.vice) .vload, #splash:not(.vice) .vspin { display: none; }
+    @keyframes v-sunrise { from { transform: translateY(40%); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes v-pulse { to { filter: drop-shadow(0 0 80px rgba(255, 120, 61, .9)); } }
+    @keyframes v-up { from { transform: translateY(30%); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes v-road { to { background-position: 0 0, 0 22px, 0 0; } }
+    @keyframes v-sway { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
+    @keyframes v-sway-r { from { transform: scaleX(-1) rotate(-1.5deg); } to { transform: scaleX(-1) rotate(1.5deg); } }
+    @keyframes v-spin { to { transform: rotate(360deg); } }
+    @keyframes v-tip { to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { #splash.vice * { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }
   </style>
 </head>
 <body>
@@ -108,6 +145,8 @@
       </pattern></defs>
       <rect width="720" height="720" fill="url(#sp-ik)"/>
     </svg>
+    <div class="vsun" aria-hidden="true"></div><div class="vcity" aria-hidden="true"></div><div class="vgrid" aria-hidden="true"></div>
+    <div class="vpalm l" aria-hidden="true"></div><div class="vpalm r" aria-hidden="true"></div>
     <canvas class="rain" id="sp-rain" aria-hidden="true"></canvas>
     <div class="stage">
       <svg class="mark" id="sp-mark" viewBox="0 0 320 176" aria-hidden="true">
@@ -127,12 +166,27 @@
     </div>
     <div class="bar"><i></i></div>
     <div class="hint">Tap to continue</div>
+    <div class="vload" aria-hidden="true"><b>LOADING</b><span id="v-tip"></span></div><div class="vspin" aria-hidden="true"></div>
   </div>
   <script>
     // The opening's words. Two lines, chosen by the day and the hour: one for the 8 alone, one for the 8.5.
     // And the rain: words that fall while the screen says 8, then gather into the .5, so the half point is made of them.
     (function () {
       var S = window.__splash = { start: Date.now(), skip: false, first: false };
+      // Vice Night (the teacher's switch): the sunset-city loading screen, with a tip like a game's loading screen
+      try { if (localStorage.getItem("eight-vibe-seen") === "vice") {
+        document.documentElement.dataset.vibe = "vice"; var spv = document.getElementById("splash"); spv.classList.add("vice");
+        var st = document.querySelectorAll("#sp-g stop"); ["#FF2E93", "#FF6A3D", "#FFD23F"].forEach(function (c, i) { if (st[i]) st[i].setAttribute("stop-color", c); });
+        var tips = ["TIP: In Passage 3, the answers come in order. Lost one? It sits between its neighbours.",
+          "TIP: NOT GIVEN means the writer never says it. NO means the writer says the opposite.",
+          "TIP: In Speaking Part 1, answer, give a reason, add an example. Three moves, about 20 seconds.",
+          "TIP: A word in the question is rarely the word in the passage. Hunt for the paraphrase.",
+          "TIP: Ten Anki cards a day beats seventy on Sunday.",
+          "TIP: Summary with a word box? Decide the word class first: noun, verb or adjective.",
+          "TIP: Stuck on a question? Mark it, move on, come back. The stopwatch doesn't care.",
+          "TIP: Band 7 speakers self-correct out loud. It sounds natural, not wrong."];
+        document.getElementById("v-tip").textContent = tips[Math.floor(Math.random() * tips.length)];
+      } } catch (e) {}
       var kv = {}; try { kv = JSON.parse(localStorage.getItem("eight-kv") || "{}"); } catch (e) {}
       // a brand-new device gets the welcome instead ("This was made for you.", her name); the opening plays from the second visit on
       if (!kv.welcomed && !/[?&]nowelcome\b/.test(location.search)) { S.first = true; document.getElementById("splash").classList.add("first"); return; }

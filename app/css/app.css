@@ -1487,3 +1487,5 @@ nav a[data-tab="homework"][aria-current] .lb, nav a[data-tab="homework"].on .lb 
 :root[data-vibe="vice"] .todayv .sky::before, :root[data-vibe="vice"] .todayv .sky::after { opacity: .25; }
 :root[data-vibe="vice"] .todayv .sky > svg { opacity: .2; mix-blend-mode: screen; }
 :root[data-vibe="vice"] .todayv .sky .ikat { opacity: .14 !important; filter: hue-rotate(250deg) saturate(1.6); }
+/* the log-in screen in Vice Night: the same dusk sky */
+:root[data-vibe="vice"] .acct { background: linear-gradient(180deg, #0B0420 0%, #2A0B4E 45%, #6B1366 75%, #C2266F 100%) !important; }
