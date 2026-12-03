@@ -73,6 +73,7 @@ async function render({ keepScroll = false } = {}) {
   const practiceId = /^(rm1-|rp3-)/.test(r.params[0] || "") && (r.name === "exam" || r.name === "review");   // practice passages live in No pressure
   const tab = asTeacher() && r.name === "admin" ? `t-${r.params[0] || "student"}` : practiceId ? "homework" : tab0;
   document.body.classList.toggle("teacher-device", asTeacher());
+  try { hwm.applyVibe(); } catch {}
   if (nav.dataset.who !== (asTeacher() ? "teacher" : "student")) { nav.replaceChildren(); nav.dataset.who = asTeacher() ? "teacher" : "student"; buildNav(); }
   const y = keepScroll ? window.scrollY : 0;
   try {
