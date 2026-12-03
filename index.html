@@ -96,6 +96,9 @@
     }
     /* ---------- Vice Night loading screen (when the teacher has the vibe on): a sunset city, original art ---------- */
     #splash.vice { background: linear-gradient(180deg, #0B0420 0%, #2A0B4E 34%, #6B1366 56%, #C2266F 70%, #FF6A3D 82%, #FFB23F 90%, #12082A 90.2%); }
+    #splash.vice { background: #2A0B4E url("img/vice-bay.jpg") 64% 50% / cover no-repeat; }
+    #splash.vice::before { content: ""; position: absolute; inset: 0; z-index: 0; background: linear-gradient(180deg, rgba(11, 4, 32, .45), rgba(11, 4, 32, .05) 35%, rgba(11, 4, 32, .1) 60%, rgba(11, 4, 32, .75)); }
+    #splash.vice .vsun, #splash.vice .vcity, #splash.vice .vgrid, #splash.vice .vpalm { display: none; }
     #splash.vice .glow, #splash.vice .ikat { display: none; }
     #splash.vice .vsun { position: absolute; left: 50%; bottom: 10%; width: 62vmin; height: 62vmin; margin-left: -31vmin; border-radius: 50%; z-index: 0;
       background: linear-gradient(180deg, #FFE45C 0%, #FF9A3D 45%, #FF2E93 100%);
