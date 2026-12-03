@@ -12,12 +12,12 @@ export default async function (ctx) {
   const practice = all.filter((m) => m.practice), mocks = all.filter((m) => !m.practice);
 
   // inside a folder: #/mock/<folder>
-  const open = ctx?.params?.[0];
+  const open = ctx?.name === "practice" ? ctx.params?.[0] || "c19" : null;
   if (open) {
     const f = FOLDERS[open] || FOLDERS.more;
     const items = practice.filter((m) => folderOf(m) === (FOLDERS[open] ? open : "more")).sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
     const st = folderStats(items);
-    root.append(h("a", { class: "fd-back", href: "#/mock" }, icon("back", 18), "Mock"),
+    root.append(h("a", { class: "fd-back", href: "#/homework" }, icon("back", 18), "No pressure"),
       h("header", { class: "fd-hero " + f.tone },
         h("div", { class: "fd-mark" }, f.mark),
         h("div", { class: "fd-hero-t" }, h("div", { class: "kicker" }, f.kicker), h("h1", null, f.title), h("p", null, f.blurb),
@@ -34,15 +34,22 @@ export default async function (ctx) {
 
   const doneCount = mocks.filter((m) => (m.sections?.length ? m.sections : M.SECTIONS).every((s) => M.attempt(m.id, s)?.status === "done")).length;
   root.append(h("header", { class: "hwhead-top" }, h("div", null, h("div", { class: "kicker" }, "Mock"), h("h1", null, all.length ? "Tests" : "No tests yet"),
-    h("div", { class: "hwmeta num" }, all.length ? `${mocks.length} full ${mocks.length === 1 ? "test" : "tests"}${doneCount ? ` · ${doneCount} complete` : ""} · ${practice.length} practice passages` : "Your teacher adds one each week."))));
+    h("div", { class: "hwmeta num" }, all.length ? `${mocks.length} full ${mocks.length === 1 ? "test" : "tests"}${doneCount ? ` · ${doneCount} complete` : ""}` : "Your teacher adds one each week."))));
 
-  // practice passages, kept in folders (a shelf)
+  for (const m of mocks) root.append(mockCard(m));
+  if (!mocks.length) root.append(h("p", { class: "muted" }, "Each mock is a whole exam: Listening, Reading, Writing and Speaking, in the same screens as the computer-delivered IELTS. Listening and Reading are marked at once; Writing and Speaking go to your teacher."));
+  return root;
+}
+
+// practice passages, kept in folders (a shelf): shown in the No pressure tab
+export function practiceShelf() {
+  const practice = (hw.F.mocks || []).filter((m) => m.practice), root = h("section", { class: "fd-wrap" });
   if (practice.length) {
     const keys = Object.keys(FOLDERS).filter((k) => practice.some((m) => folderOf(m) === k));
     root.append(h("h2", { class: "fd-sec" }, "Reading Passage 3 practice"),
       h("div", { class: "fd-shelf" }, ...keys.map((k) => {
         const f = FOLDERS[k], items = practice.filter((m) => folderOf(m) === k), st = folderStats(items);
-        return h("a", { class: "fd-tile " + f.tone, href: `#/mock/${k}` },
+        return h("a", { class: "fd-tile " + f.tone, href: `#/practice/${k}` },
           h("span", { class: "fd-tab" }), h("span", { class: "fd-sheets" }),
           h("span", { class: "fd-face" },
             h("span", { class: "fd-mark" }, f.mark),
@@ -51,9 +58,6 @@ export default async function (ctx) {
             h("span", { class: "fd-bar" }, h("i", { style: { width: `${(st.done / items.length) * 100}%` } }))));
       })));
   }
-  if (mocks.length) root.append(h("h2", { class: "fd-sec" }, "Full tests"));
-  for (const m of mocks) root.append(mockCard(m));
-  if (!all.length) root.append(h("p", { class: "muted" }, "Each mock is a whole exam: Listening, Reading, Writing and Speaking, in the same screens as the computer-delivered IELTS. Listening and Reading are marked at once; Writing and Speaking go to your teacher."));
   return root;
 }
 

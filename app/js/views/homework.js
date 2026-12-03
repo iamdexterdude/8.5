@@ -5,6 +5,7 @@ import * as hw from "../homework.js";
 import { toast } from "../ui.js";
 import { homeworkSection, dur } from "./hwview.js";
 import { openFinish } from "./finish.js";
+import { practiceShelf } from "./mock.js";
 
 const tashkentTime = (iso) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Tashkent", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(iso));
 
@@ -34,6 +35,8 @@ export default async function (ctx) {
       if (isToday && !row.finishShown) { hw.patchState(date, { finishShown: true }); setTimeout(() => openFinish(date, homework), 350); }
     }
   }
+
+  root.append(practiceShelf());
 
   // the days before, so nothing is lost
   const days = hw.homeworkDays().filter((d) => d !== date);
