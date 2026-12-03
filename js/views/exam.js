@@ -34,7 +34,7 @@ export default async function (ctx) {
   return root;
 }
 
-const leave = (msg) => h("div", { class: "exam-intro" }, h("p", { class: "lead" }, msg), h("a", { class: "btn", href: mock.practice ? `#/mock/${mock.folder || (mock.id.startsWith("rm1-") ? "rm1" : mock.id.startsWith("rp3-c19") ? "c19" : "more")}` : "#/mock" }, mock.practice ? "Back to folder" : "Back to Mock"));
+const leave = (msg) => h("div", { class: "exam-intro" }, h("p", { class: "lead" }, msg), h("a", { class: "btn", href: mock.practice ? `#/practice/${mock.folder || (mock.id.startsWith("rm1-") ? "rm1" : mock.id.startsWith("rp3-c19") ? "c19" : "more")}` : "#/mock" }, mock.practice ? "Back to folder" : "Back to Mock"));
 
 // ---------------------------------------------------------------- the first screen
 const practiceRange = (mock) => { const ns = M.questionNumbers(mock.reading); return ns.length ? `${Math.min(...ns)}–${Math.max(...ns)}` : ""; };
@@ -604,6 +604,6 @@ function resultScreen(mock, section, row) {
   if (mock.video?.length) box.append(h("h3", { style: { marginTop: "22px" } }, "Video walkthrough"),
     videoLinks(mock.video),
     h("p", { class: "faint small" }, "Opens in Telegram (R.M 1 channel)."));
-  box.append(h("div", { class: "row-actions", style: { marginTop: "18px" } }, next ? h("a", { class: "btn primary", href: `#/exam/${encodeURIComponent(mock.id)}/${next}` }, `Next: ${M.LABEL[next]}`) : h("a", { class: "btn primary", href: "#/progress" }, "See your progress"), h("a", { class: "btn", href: mock.practice ? `#/mock/${mock.folder || (mock.id.startsWith("rm1-") ? "rm1" : mock.id.startsWith("rp3-c19") ? "c19" : "more")}` : "#/mock" }, mock.practice ? "Back to folder" : "Back to Mock")));
+  box.append(h("div", { class: "row-actions", style: { marginTop: "18px" } }, next ? h("a", { class: "btn primary", href: `#/exam/${encodeURIComponent(mock.id)}/${next}` }, `Next: ${M.LABEL[next]}`) : h("a", { class: "btn primary", href: "#/progress" }, "See your progress"), h("a", { class: "btn", href: mock.practice ? `#/practice/${mock.folder || (mock.id.startsWith("rm1-") ? "rm1" : mock.id.startsWith("rp3-c19") ? "c19" : "more")}` : "#/mock" }, mock.practice ? "Back to folder" : "Back to Mock")));
   return box;
 }

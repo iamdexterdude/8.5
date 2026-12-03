@@ -17,7 +17,7 @@ const TABS = [
 // route head -> [module file, tab that stays highlighted]
 const ROUTES = {
   today: ["today", "today"], homework: ["homework", "homework"], mock: ["mock", "mock"], exam: ["exam", "mock"],
-  anki: ["anki", "anki"], progress: ["progress", "progress"], review: ["review", "mock"], settings: ["settings", "today"], admin: ["admin", "today"],
+  anki: ["anki", "anki"], progress: ["progress", "progress"], review: ["review", "mock"], practice: ["mock", "homework"], settings: ["settings", "today"], admin: ["admin", "today"],
 };
 // the teacher's own device (Teacher mode opened on it): its own tab bar, straight into the class
 const TEACHER_TABS = [
@@ -70,7 +70,8 @@ async function render({ keepScroll = false } = {}) {
   let r = parseHash();
   if (asTeacher() && r.name !== "admin" && r.name !== "review") { history.replaceState(null, "", "#/admin/student"); r = parseHash(); }
   const [file, tab0] = ROUTES[r.name] || ROUTES.today;
-  const tab = asTeacher() && r.name === "admin" ? `t-${r.params[0] || "student"}` : tab0;
+  const practiceId = /^(rm1-|rp3-)/.test(r.params[0] || "") && (r.name === "exam" || r.name === "review");   // practice passages live in No pressure
+  const tab = asTeacher() && r.name === "admin" ? `t-${r.params[0] || "student"}` : practiceId ? "homework" : tab0;
   document.body.classList.toggle("teacher-device", asTeacher());
   if (nav.dataset.who !== (asTeacher() ? "teacher" : "student")) { nav.replaceChildren(); nav.dataset.who = asTeacher() ? "teacher" : "student"; buildNav(); }
   const y = keepScroll ? window.scrollY : 0;
