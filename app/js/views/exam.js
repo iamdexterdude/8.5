@@ -600,6 +600,9 @@ function resultScreen(mock, section, row) {
   if (mock.practice) box.append(h("div", { class: "row-actions", style: { marginTop: "18px" } },
     h("button", { class: "btn primary", onclick: async (e) => { e.currentTarget.disabled = true; await M.resetAttempt(mock.id, section); location.hash = `#/exam/${encodeURIComponent(mock.id)}/${section}`; dispatchEvent(new HashChangeEvent("hashchange")); } }, "Start again"),
     h("a", { class: "btn quiet", href: `#/review/${encodeURIComponent(mock.id)}` }, "Feedback & review")));
+  if (mock.video?.length) box.append(h("h3", { style: { marginTop: "22px" } }, "Video walkthrough"),
+    h("div", { class: "mc-videos" }, ...mock.video.map((v) => h("a", { class: "mc-video", href: v.url, target: "_blank", rel: "noopener" }, icon("play", 16), h("span", { class: "grow" }, v.title), v.minutes ? h("span", { class: "faint small" }, `${v.minutes} min`) : null))),
+    h("p", { class: "faint small" }, "Opens in Telegram (R.M 1 channel)."));
   box.append(h("div", { class: "row-actions", style: { marginTop: "18px" } }, next ? h("a", { class: "btn primary", href: `#/exam/${encodeURIComponent(mock.id)}/${next}` }, `Next: ${M.LABEL[next]}`) : h("a", { class: "btn primary", href: "#/progress" }, "See your progress"), h("a", { class: "btn", href: "#/mock" }, "Back to Mock")));
   return box;
 }
