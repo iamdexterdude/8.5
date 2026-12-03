@@ -8,6 +8,7 @@ import * as M from "../mocks.js";
 import { toast, chime } from "../ui.js";
 import { RAW } from "../feedkey.js";
 import { keep } from "./rooms.js";
+import { videoLinks } from "./mock.js";
 
 export const live = false;
 const MIN = { reading: 60, writing: 60 };
@@ -33,7 +34,7 @@ export default async function (ctx) {
   return root;
 }
 
-const leave = (msg) => h("div", { class: "exam-intro" }, h("p", { class: "lead" }, msg), h("a", { class: "btn", href: "#/mock" }, "Back to Mock"));
+const leave = (msg) => h("div", { class: "exam-intro" }, h("p", { class: "lead" }, msg), h("a", { class: "btn", href: mock.practice ? `#/mock/${mock.folder || (mock.id.startsWith("rm1-") ? "rm1" : mock.id.startsWith("rp3-c19") ? "c19" : "more")}` : "#/mock" }, mock.practice ? "Back to folder" : "Back to Mock"));
 
 // ---------------------------------------------------------------- the first screen
 const practiceRange = (mock) => { const ns = M.questionNumbers(mock.reading); return ns.length ? `${Math.min(...ns)}–${Math.max(...ns)}` : ""; };
@@ -601,8 +602,8 @@ function resultScreen(mock, section, row) {
     h("button", { class: "btn primary", onclick: async (e) => { e.currentTarget.disabled = true; await M.resetAttempt(mock.id, section); location.hash = `#/exam/${encodeURIComponent(mock.id)}/${section}`; dispatchEvent(new HashChangeEvent("hashchange")); } }, "Start again"),
     h("a", { class: "btn quiet", href: `#/review/${encodeURIComponent(mock.id)}` }, "Feedback & review")));
   if (mock.video?.length) box.append(h("h3", { style: { marginTop: "22px" } }, "Video walkthrough"),
-    h("div", { class: "mc-videos" }, ...mock.video.map((v) => h("a", { class: "mc-video", href: v.url, target: "_blank", rel: "noopener" }, icon("play", 16), h("span", { class: "grow" }, v.title), v.minutes ? h("span", { class: "faint small" }, `${v.minutes} min`) : null))),
+    videoLinks(mock.video),
     h("p", { class: "faint small" }, "Opens in Telegram (R.M 1 channel)."));
-  box.append(h("div", { class: "row-actions", style: { marginTop: "18px" } }, next ? h("a", { class: "btn primary", href: `#/exam/${encodeURIComponent(mock.id)}/${next}` }, `Next: ${M.LABEL[next]}`) : h("a", { class: "btn primary", href: "#/progress" }, "See your progress"), h("a", { class: "btn", href: "#/mock" }, "Back to Mock")));
+  box.append(h("div", { class: "row-actions", style: { marginTop: "18px" } }, next ? h("a", { class: "btn primary", href: `#/exam/${encodeURIComponent(mock.id)}/${next}` }, `Next: ${M.LABEL[next]}`) : h("a", { class: "btn primary", href: "#/progress" }, "See your progress"), h("a", { class: "btn", href: mock.practice ? `#/mock/${mock.folder || (mock.id.startsWith("rm1-") ? "rm1" : mock.id.startsWith("rp3-c19") ? "c19" : "more")}` : "#/mock" }, mock.practice ? "Back to folder" : "Back to Mock")));
   return box;
 }
