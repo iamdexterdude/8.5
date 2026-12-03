@@ -1401,39 +1401,21 @@ nav a[data-tab="homework"][aria-current] .lb, nav a[data-tab="homework"].on .lb 
 }
 :root[data-vibe="vice"] body { background: var(--bg); }
 /* the sky: dusk at the top, a striped sun sinking into the horizon */
+/* the sky: the bay at sunset (Dexter's picture), drifting very slowly, with a soft glow over the water */
 :root[data-vibe="vice"] body::before {
-  inset: 0; animation: none;
-  background:
-    radial-gradient(circle at 50% 74%, transparent 0 21vmin, rgba(255, 46, 147, .0) 21vmin),
-    radial-gradient(120% 70% at 50% 100%, rgba(255, 106, 61, .55), transparent 60%),
-    linear-gradient(180deg, #0B0420 0%, #2A0B4E 38%, #6B1366 62%, #C2266F 78%, #FF6A3D 92%, #FFB23F 100%);
-}
-:root[data-vibe="vice"] #app::before {   /* the sun */
-  content: ""; position: fixed; z-index: -1; pointer-events: none; left: 50%; bottom: 14vh; width: 54vmin; height: 54vmin; transform: translateX(-50%);
-  border-radius: 50%; background: linear-gradient(180deg, #FFE45C 0%, #FF9A3D 45%, #FF2E93 100%);
-  -webkit-mask: linear-gradient(180deg, #000 0 52%, transparent 52% 55%, #000 55% 63%, transparent 63% 67%, #000 67% 74%, transparent 74% 79%, #000 79% 85%, transparent 85% 91%, #000 91%);
-          mask: linear-gradient(180deg, #000 0 52%, transparent 52% 55%, #000 55% 63%, transparent 63% 67%, #000 67% 74%, transparent 74% 79%, #000 79% 85%, transparent 85% 91%, #000 91%);
-  filter: drop-shadow(0 0 40px rgba(255, 46, 147, .6)); opacity: .9; animation: vice-sun 9s ease-in-out infinite alternate; }
-@keyframes vice-sun { to { transform: translateX(-50%) translateY(2vh); filter: drop-shadow(0 0 60px rgba(255, 120, 61, .75)); } }
-/* the ground: a neon grid running to the horizon, and palms either side */
-:root[data-vibe="vice"] body::after {
-  content: ""; position: fixed; z-index: -1; pointer-events: none; left: -50%; right: -50%; bottom: 0; height: 22vh;
-  background:
-    linear-gradient(180deg, #12082A 0%, transparent 30%),
-    repeating-linear-gradient(90deg, rgba(32, 240, 232, .55) 0 2px, transparent 2px 70px),
-    repeating-linear-gradient(180deg, rgba(255, 46, 147, .7) 0 2px, transparent 2px 34px),
-    #160A33;
-  transform: perspective(260px) rotateX(58deg); transform-origin: 50% 100%; animation: vice-road 2.4s linear infinite; }
-@keyframes vice-road { to { background-position: 0 0, 0 0, 0 34px, 0 0; } }
-:root[data-vibe="vice"] #app::after {   /* palms */
-  content: ""; position: fixed; z-index: -1; pointer-events: none; inset: auto 0 0 0; height: 46vh;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 400'%3E%3Cg fill='%230A0318'%3E%3Cpath d='M96 400c4-90 10-170 34-262l8 2c-22 92-28 172-30 260z'/%3E%3Cpath d='M134 140c-30-30-80-36-118-16 40-6 78 4 112 26zM134 140c10-40 46-70 88-74-34 16-62 42-80 80zM134 140c36-16 76-8 100 18-30-14-62-16-96-8zM134 140c-36 2-70 26-84 62 20-30 50-48 84-56zM134 140c-6-38-36-70-74-82 30 20 52 50 66 86zM134 140c22 22 32 56 24 92-4-34-14-62-32-86z'/%3E%3C/g%3E%3C/svg%3E") left -30px bottom 0 / auto 100% no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 400'%3E%3Cg fill='%230A0318' transform='translate(200 0) scale(-1 1)'%3E%3Cpath d='M96 400c4-90 10-170 34-262l8 2c-22 92-28 172-30 260z'/%3E%3Cpath d='M134 140c-30-30-80-36-118-16 40-6 78 4 112 26zM134 140c10-40 46-70 88-74-34 16-62 42-80 80zM134 140c36-16 76-8 100 18-30-14-62-16-96-8zM134 140c-36 2-70 26-84 62 20-30 50-48 84-56zM134 140c-6-38-36-70-74-82 30 20 52 50 66 86zM134 140c22 22 32 56 24 92-4-34-14-62-32-86z'/%3E%3C/g%3E%3C/svg%3E") right -40px bottom 0 / auto 82% no-repeat;
-  opacity: .95; }
+  inset: -3%; animation: vice-drift 40s ease-in-out infinite alternate;
+  background: url("../img/vice-bay.jpg") 64% 50% / cover no-repeat, #2A0B4E; filter: saturate(1.12); }
+@keyframes vice-drift { from { transform: scale(1) translate3d(0,0,0); } to { transform: scale(1.07) translate3d(-1.5%, -1%, 0); } }
+:root[data-vibe="vice"] body::after {   /* light on the water: a slow shimmer near the shore */
+  content: ""; position: fixed; z-index: -1; pointer-events: none; left: 0; right: 0; bottom: 8vh; height: 22vh; mix-blend-mode: screen; opacity: .5;
+  background: repeating-linear-gradient(180deg, transparent 0 7px, rgba(255, 190, 230, .18) 7px 8px);
+  -webkit-mask: radial-gradient(60% 100% at 55% 50%, #000, transparent 75%); mask: radial-gradient(60% 100% at 55% 50%, #000, transparent 75%);
+  animation: vice-water 5s ease-in-out infinite alternate; }
+@keyframes vice-water { to { transform: translateY(6px); opacity: .25; } }
+:root[data-vibe="vice"] #app::before, :root[data-vibe="vice"] #app::after { content: none; }
 /* the page sits on a dark veil so text stays easy to read over the sunset */
 :root[data-vibe="vice"] main#view { position: relative; }
-:root[data-vibe="vice"] main#view::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(18, 8, 42, .35), rgba(18, 8, 42, .62) 55%, rgba(18, 8, 42, .2)); }
+:root[data-vibe="vice"] main#view::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(18, 8, 42, .55), rgba(18, 8, 42, .45) 40%, rgba(18, 8, 42, .62) 75%, rgba(18, 8, 42, .4)); }
 
 /* type: heavy italic, chrome-sunset gradient, a neon glow */
 :root[data-vibe="vice"] h1 { font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: .01em; transform: skewX(-6deg); transform-origin: left;
@@ -1480,7 +1462,7 @@ nav a[data-tab="homework"][aria-current] .lb, nav a[data-tab="homework"].on .lb 
 .vibe-sw[aria-checked="true"] { background: #FFD23F; } .vibe-sw[aria-checked="true"]::after { transform: translateX(26px); }
 .vibe-sw:disabled { opacity: .6; }
 
-@media (prefers-reduced-motion: reduce) { :root[data-vibe="vice"] #app::before, :root[data-vibe="vice"] body::after { animation: none; } .vice-intro { display: none; } }
+@media (prefers-reduced-motion: reduce) { :root[data-vibe="vice"] body::before, :root[data-vibe="vice"] body::after { animation: none; } .vice-intro { display: none; } }
 /* Today's header card in Vice Night: a night drive, magenta to violet, cyan edge */
 :root[data-vibe="vice"] .todayv .sky { background: linear-gradient(135deg, rgba(42, 11, 78, .92), rgba(194, 38, 111, .82) 70%, rgba(255, 106, 61, .8)) !important; border: 1px solid rgba(32, 240, 232, .35); box-shadow: 0 0 30px -8px rgba(255, 46, 147, .7); color: #fff; }
 :root[data-vibe="vice"] .todayv .sky > *:not(h1) { color: #FFE9F6; }
@@ -1511,7 +1493,7 @@ nav a[data-tab="homework"][aria-current] .lb, nav a[data-tab="homework"].on .lb 
 
 /* Vice Night glass: each block is a pane of frosted glass, just enough to tell one from the next */
 :root[data-vibe="vice"] body:not(.fullscreen-route) main#view :is(section, .section, .mockcard, .glassy) {
-  background: linear-gradient(145deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .03)) !important;
+  background: linear-gradient(145deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .03)), rgba(20, 6, 44, .38) !important;
   border: 1px solid rgba(255, 255, 255, .16) !important; border-radius: 22px;
   -webkit-backdrop-filter: blur(16px) saturate(150%) !important; backdrop-filter: blur(16px) saturate(150%) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 10px 30px -14px rgba(10, 2, 30, .7) !important; }
