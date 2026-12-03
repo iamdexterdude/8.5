@@ -40,13 +40,19 @@ function mockCard(m) {
     const href = `#/exam/${encodeURIComponent(m.id)}/${s}`;
     rows.append(h("a", { class: "mc-row " + state, href: state === "later" ? null : href, onclick: state === "later" ? (e) => { e.preventDefault(); toast("Do the parts in order, like the real test."); } : null },
       h("span", { class: "mc-ic" }, icon(s === "listening" ? "headphones" : s === "reading" ? "book" : s === "writing" ? "pen" : "mic", 18)),
-      h("span", { class: "grow" }, h("b", null, m.practice ? "Reading Passage 3" : M.LABEL[s]), h("span", { class: "sub" }, m.practice ? "14 questions · stopwatch, no time limit" : MINUTES[s])),
+      h("span", { class: "grow" }, h("b", null, m.practice ? "Reading Passage 3" : M.LABEL[s]), h("span", { class: "sub" }, m.practice ? `${m.questions || 14} questions · stopwatch, no time limit` : MINUTES[s])),
       right || (state === "next" ? h("span", { class: "btn small primary" }, a ? "Continue" : "Start") : h("span", { class: "faint small" }, "Next"))));
   }
   card.append(rows);
   if (m.practice && secs.some((s) => M.attempt(m.id, s))) card.append(h("button", { class: "btn quiet small rv-restart", onclick: async (e) => { e.currentTarget.disabled = true; for (const s of secs) await M.resetAttempt(m.id, s); location.hash = `#/exam/${encodeURIComponent(m.id)}/${secs[0]}`; } }, icon("repeat", 16), "Start again"));
   if (M.SECTIONS.some((s) => M.attempt(m.id, s)?.status === "done")) card.append(h("a", { class: "btn rv-open", href: `#/review/${m.id}` }, icon("review", 18), "Feedback & review"));
+  if (m.video?.length) card.append(videoLinks(m.video));
   if (sum.est?.note) card.append(h("p", { class: "mc-note" }, h("span", { class: "tnote-k" }, "Your teacher "), sum.est.note));
   return card;
+}
+// video walkthroughs (Telegram posts in the R.M 1 channel): open in Telegram
+export function videoLinks(list) {
+  return h("div", { class: "mc-videos" }, ...list.map((v) => h("a", { class: "mc-video", href: v.url, target: "_blank", rel: "noopener" },
+    icon("play", 16), h("span", { class: "grow" }, v.title), v.minutes ? h("span", { class: "faint small" }, `${v.minutes} min`) : null)));
 }
 const MINUTES = { listening: "about 30 min, then 2 min to check", reading: "60 min, three passages", writing: "60 min, two tasks", speaking: "about 14 min, recorded" };

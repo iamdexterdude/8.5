@@ -1337,3 +1337,9 @@ nav a[data-tab="homework"][aria-current] .lb, nav a[data-tab="homework"].on .lb 
 @media (max-width: 480px) { .pen-bar { gap: 4px; padding: 5px 6px; } .pen-sw { width: 24px; height: 24px; } .pen-btn { padding: 6px 9px; } }
 .tt-link { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 8%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); }
 .tt-link .grow { min-width: 0; } .tt-url { font-weight: 700; color: var(--accent); text-decoration: none; word-break: break-all; }
+
+/* video walkthrough links (practice passages) */
+.mc-videos { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.mc-video { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, #0a84ff 10%, transparent); color: inherit; text-decoration: none; font-weight: 600; }
+.mc-video svg { color: #0a84ff; flex: none; }
+.mc-video:hover { background: color-mix(in srgb, #0a84ff 18%, transparent); }
