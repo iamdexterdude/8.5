@@ -1493,10 +1493,9 @@ nav a[data-tab="homework"][aria-current] .lb, nav a[data-tab="homework"].on .lb 
 /* Vice Night, see-through: no boxes, no panels. The words float on the sunset; buttons, chips, bars and the folder
    tiles keep their colour. A soft shadow under the text keeps it easy to read. Exams are left alone. */
 :root[data-vibe="vice"] { --surface: transparent; --surface-2: rgba(255, 255, 255, .06); --glass: transparent; --line: rgba(255, 255, 255, .14); --shadow: none; }
-:root[data-vibe="vice"] body:not(.fullscreen-route) main#view :where(div, section, article, header, aside, ul, ol, li, a, details, summary, form, fieldset, label, table, tr, td, th)
-  :not(.btn):not([class*="fd-"]):not(.vibe-card):not([class*="bar"]):not([class*="chip"]):not([class*="dot"]):not([class*="ring"]):not([class*="badge"]):not([class*="pill"]):not([class*="thumb"]):not(.hl-dot):not(.mc-ic):not(.sheet) {
+:root[data-vibe="vice"] body:not(.fullscreen-route) main#view :where(div, article, header, aside, ul, ol, li, a, details, summary, form, fieldset, label, table, tr, td, th):not(.btn):not(.section):not(.mockcard):not(.glassy):not([class*="fd-"]):not(.vibe-card):not([class*="bar"]):not([class*="chip"]):not([class*="dot"]):not([class*="ring"]):not([class*="badge"]):not([class*="pill"]):not([class*="thumb"]):not(.hl-dot):not(.mc-ic):not(.sheet) {
   background: transparent !important; box-shadow: none !important; border-color: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-:root[data-vibe="vice"] .todayv .sky { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+
 :root[data-vibe="vice"] .todayv .sky .ikat, :root[data-vibe="vice"] .todayv .sky > svg { display: none; }
 :root[data-vibe="vice"] main#view { text-shadow: 0 1px 2px rgba(20, 4, 40, .85), 0 0 18px rgba(20, 4, 40, .6); }
 :root[data-vibe="vice"] main#view :is(input, textarea, select) { background: rgba(255, 255, 255, .06) !important; border: 1px solid rgba(255, 255, 255, .22) !important; text-shadow: none; }
@@ -1509,3 +1508,15 @@ nav a[data-tab="homework"][aria-current] .lb, nav a[data-tab="homework"].on .lb 
 :root[data-vibe="vice"] .nav a { text-shadow: 0 1px 3px rgba(20, 4, 40, .9); }
 :root[data-vibe="vice"] .todayv .sky::before, :root[data-vibe="vice"] .todayv .sky::after { display: none !important; }
 :root[data-vibe="vice"] .tt-week span.on { background: var(--vice-grad) !important; color: #2A0620 !important; text-shadow: none; border-radius: 10px; box-shadow: 0 0 14px rgba(255, 46, 147, .6) !important; }
+
+/* Vice Night glass: each block is a pane of frosted glass, just enough to tell one from the next */
+:root[data-vibe="vice"] body:not(.fullscreen-route) main#view :is(section, .section, .mockcard, .glassy) {
+  background: linear-gradient(145deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .03)) !important;
+  border: 1px solid rgba(255, 255, 255, .16) !important; border-radius: 22px;
+  -webkit-backdrop-filter: blur(16px) saturate(150%) !important; backdrop-filter: blur(16px) saturate(150%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 10px 30px -14px rgba(10, 2, 30, .7) !important; }
+:root[data-vibe="vice"] body:not(.fullscreen-route) main#view :is(section, .section, .mockcard) :is(section, .section) {
+  background: transparent !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+:root[data-vibe="vice"] main#view :is(.section, .hwtask, .mockcard) + :is(.section, .hwtask, .mockcard) { border-top-color: rgba(255, 255, 255, .16) !important; }
+:root[data-vibe="vice"] main#view::before { background: linear-gradient(180deg, rgba(18, 8, 42, .3), rgba(18, 8, 42, .4) 45%, rgba(18, 8, 42, .2) 80%, transparent); }
+:root[data-vibe="vice"] .nav { background: rgba(255, 255, 255, .06) !important; border: 1px solid rgba(255, 255, 255, .14) !important; -webkit-backdrop-filter: blur(18px) saturate(150%) !important; backdrop-filter: blur(18px) saturate(150%) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2) !important; }
