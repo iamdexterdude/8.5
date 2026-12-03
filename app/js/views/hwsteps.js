@@ -29,7 +29,7 @@ async function finishStep(c, data) {
   c.advance?.();
 }
 const doneBtn = (c, label = "Done", data) => h("button", { class: "btn primary", onclick: (e) => { e.currentTarget.disabled = true; finishStep(c, data); } }, icon("check", 18), label);
-const linkBtn = (url, label, ic = "link") => h("a", { class: "btn", href: url, target: "_blank", rel: "noopener" }, icon(ic, 18), label);
+const linkBtn = (url, label, ic = "link") => url.startsWith("#") ? h("a", { class: "btn primary", href: url }, icon("book", 18), label) : h("a", { class: "btn", href: url, target: "_blank", rel: "noopener" }, icon(ic, 18), label);
 
 // ---------------------------------------------------------------- step bodies
 function questions(c) {
