@@ -176,7 +176,7 @@ export default async function handler(req, res) {
     }
     // ---------- accounts: a name and a 4-digit PIN, the same account on every device
     // n85:acct:<id> { name, salt, hash, at }   n85:tok:<token> -> id   the data itself: accounts/<id>.json in the feed
-    if (op === "signup" || op === "login") {
+    if (op === "signup" || (op === "login" && b.password === undefined)) {   // a teacher login carries a password, a student login a name and PIN
       if (!KV) return send(res, 503, { ok: false, error: "Accounts are not available right now." });
       const name = String(b.name || "").trim().replace(/\s+/g, " ").slice(0, 40), pin = String(b.pin || "");
       const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
