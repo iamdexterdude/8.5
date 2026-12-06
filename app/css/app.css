@@ -1405,7 +1405,7 @@ nav a[data-tab="homework"][aria-current] .lb, nav a[data-tab="homework"].on .lb 
 :root[data-vibe="vice"] body::before {
   inset: -3%; animation: vice-drift 40s ease-in-out infinite alternate;
   background: url("../img/vice-bay.jpg") 64% 50% / cover no-repeat, #2A0B4E; filter: saturate(1.12); }
-@keyframes vice-drift { from { transform: scale(1) translate3d(0,0,0); } to { transform: scale(1.07) translate3d(-1.5%, -1%, 0); } }
+@keyframes vice-drift { from { transform: scale(1) translate3d(0,0,0); } to { transform: scale(1.03) translate3d(-1%, -.5%, 0); } }
 :root[data-vibe="vice"] body::after {   /* light on the water: a slow shimmer near the shore */
   content: ""; position: fixed; z-index: -1; pointer-events: none; left: 0; right: 0; bottom: 8vh; height: 22vh; mix-blend-mode: screen; opacity: .5;
   background: repeating-linear-gradient(180deg, transparent 0 7px, rgba(255, 190, 230, .18) 7px 8px);
