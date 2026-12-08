@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task 2 Feedback · Muslima & Quvonchbek</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Manrope:wght@500;700;800&display=swap">
+<style>
+:root{
+  --paper:#FBF8F2; --ink:#1F2230; --muted:#6A6F82; --line:#E6E0D4; --card:#FFFFFF;
+  --tr:#3B82F6;  --tr-bg:#DCE9FF;   /* Task Response */
+  --cc:#9B5DE5;  --cc-bg:#EEE2FF;   /* Coherence & Cohesion */
+  --lr:#14A36B;  --lr-bg:#D5F5E6;   /* Lexical Resource */
+  --gra:#E5484D; --gra-bg:#FFE0E1;  /* Grammar */
+  --good:#D99A00; --good-bg:#FFF1C2;/* keep it */
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Manrope,"Segoe UI",system-ui,sans-serif;padding:0 max(16px,env(safe-area-inset-right)) 60px max(16px,env(safe-area-inset-left))}
+.wrap{max-width:1180px;margin:0 auto}
+header.top{padding:28px 0 8px;display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+h1{font:800 30px/1.1 Manrope,sans-serif;margin:0;letter-spacing:-.01em}
+h1 small{display:block;font:500 14px/1.4 Manrope;color:var(--muted);margin-top:6px;letter-spacing:0}
+.tabs{display:flex;gap:6px;background:#EFE9DD;padding:5px;border-radius:14px}
+.tabs button{border:0;background:transparent;font:700 15px Manrope;padding:9px 16px;border-radius:10px;cursor:pointer;color:var(--muted)}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px;position:sticky;top:0;z-index:5;background:var(--paper);padding:10px 0;border-bottom:1px solid var(--line)}
+.chip{border:2px solid transparent;border-radius:999px;padding:5px 12px;font:700 13px Manrope;cursor:pointer;display:inline-flex;gap:7px;align-items:center;background:var(--card)}
+.chip i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.chip.off{opacity:.35}
+.chip[data-c=tr] i{background:var(--tr)} .chip[data-c=cc] i{background:var(--cc)} .chip[data-c=lr] i{background:var(--lr)} .chip[data-c=gra] i{background:var(--gra)} .chip[data-c=good] i{background:var(--good)}
+.legend .hint{font-size:13px;color:var(--muted);align-self:center;margin-left:auto}
+
+.student{display:none} .student.on{display:block}
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin:18px 0;font:italic 400 16px/1.55 Literata,Georgia,serif}
+.q b{font:800 12px Manrope;letter-spacing:.08em;color:var(--muted);display:block;font-style:normal;margin-bottom:4px}
+
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:8px 0 18px}
+.crit{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;border-top:5px solid var(--c)}
+.crit .k{font:800 12px Manrope;color:var(--c);letter-spacing:.04em}
+.crit .b{font:800 30px/1.1 Manrope}
+.crit p{margin:4px 0 0;font-size:13.5px;color:var(--muted);line-height:1.45}
+.meter{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;grid-column:1/-1;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.bar{flex:1;min-width:220px;height:14px;background:#EFE9DD;border-radius:9px;position:relative;overflow:visible}
+.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#F0A35E,#E5484D)}
+.bar .mk{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--ink)}
+.bar .mk span{position:absolute;top:-20px;left:-14px;font:700 11px Manrope;white-space:nowrap}
+.bar .tgt{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(20,163,107,.25) 0 5px,transparent 5px 10px);border-radius:0 9px 9px 0}
+
+.para{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;margin:22px 0;align-items:start}
+@media (max-width:860px){.para{grid-template-columns:1fr}}
+.essay{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 22px;position:relative}
+.essay .lab{font:800 12px Manrope;letter-spacing:.08em;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between}
+.essay .txt{font:400 18px/1.85 Literata,Georgia,serif}
+.hl{border-radius:4px;padding:1px 2px;cursor:pointer;transition:outline-color .15s, opacity .2s;outline:2px solid transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hl sup{font:800 10px Manrope;margin-left:2px;color:var(--c)}
+.hl.tr{background:var(--tr-bg);--c:var(--tr);border-bottom:2px solid var(--tr)}
+.hl.cc{background:var(--cc-bg);--c:var(--cc);border-bottom:2px dashed var(--cc)}
+.hl.lr{background:var(--lr-bg);--c:var(--lr);border-bottom:2px solid var(--lr)}
+.hl.gra{background:var(--gra-bg);--c:var(--gra);border-bottom:2px wavy var(--gra);text-decoration:none}
+.hl.good{background:var(--good-bg);--c:var(--good);border-bottom:2px solid var(--good)}
+.hl.hot,.note.hot{outline-color:var(--c)}
+.dim .hl:not(.show){background:transparent;border-color:transparent}
+.dim .hl:not(.show) sup{opacity:.3}
+.verdict{margin-top:14px;padding:12px 14px;border-radius:12px;background:#F6F2EA;font-size:14.5px;line-height:1.5}
+.verdict b{font-weight:800}
+details.up{margin-top:12px;border:1.5px dashed #BFD9C9;border-radius:12px;background:#F3FBF6}
+details.up summary{cursor:pointer;padding:10px 14px;font:800 14px Manrope;color:#0E7A50;list-style:none}
+details.up summary::before{content:"▸ ";} details.up[open] summary::before{content:"▾ ";}
+details.up div{padding:0 16px 14px;font:400 16.5px/1.75 Literata,Georgia,serif}
+details.up mark{background:#C9F0DA;border-radius:3px;padding:0 2px}
+
+.notes{display:flex;flex-direction:column;gap:10px}
+.note{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:10px 14px;cursor:pointer;outline:2px solid transparent;transition:outline-color .15s, opacity .2s}
+.note.tr{--c:var(--tr)} .note.cc{--c:var(--cc)} .note.lr{--c:var(--lr)} .note.gra{--c:var(--gra)} .note.good{--c:var(--good)}
+.note .h{display:flex;gap:8px;align-items:center;font:800 12px Manrope;color:var(--c);letter-spacing:.03em}
+.note .n{background:var(--c);color:#fff;border-radius:6px;min-width:20px;text-align:center;padding:0 5px}
+.note .sev{margin-left:auto;font-weight:700;color:var(--muted);font-size:11.5px}
+.note .sev.big{color:#fff;background:#1F2230;border-radius:6px;padding:1px 7px}
+.note p{margin:5px 0 0;font-size:14.5px;line-height:1.5}
+.note .fix{margin-top:6px;font:400 15px/1.5 Literata,Georgia,serif;background:#F6F2EA;border-radius:8px;padding:6px 10px}
+.note .fix s{color:#A0505A}
+.note .fix b{color:#0E7A50;font-weight:600}
+.dim .note:not(.show){opacity:.25}
+
+.sum{background:#1F2230;color:#fff;border-radius:18px;padding:20px 24px;margin:30px 0 10px}
+.sum h3{margin:0 0 10px;font:800 20px Manrope}
+.sum ol{margin:0;padding-left:22px} .sum li{margin:6px 0;line-height:1.5}
+.sum .slips{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+.sum .slips span{background:rgba(255,255,255,.1);border-radius:8px;padding:4px 10px;font:400 14px Literata,serif}
+.sum .slips s{opacity:.6}
+.sum h4{margin:16px 0 6px;font:800 13px Manrope;letter-spacing:.06em;color:#FFC94D}
+.k{font-weight:800}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Task 2 through an examiner's eyes<small>Paragraph by paragraph, marked against the four IELTS criteria. Tap any highlight to see the note.</small></h1>
+    <nav class="tabs" role="tablist">
+      <button class="on" data-s="mus">Muslima</button>
+      <button data-s="quv">Quvonchbek</button>
+    </nav>
+  </header>
+
+  <div class="legend" id="legend">
+    <span class="chip" data-c="tr"><i></i>Task Response</span>
+    <span class="chip" data-c="cc"><i></i>Coherence &amp; Cohesion</span>
+    <span class="chip" data-c="lr"><i></i>Vocabulary (LR)</span>
+    <span class="chip" data-c="gra"><i></i>Grammar (GRA)</span>
+    <span class="chip" data-c="good"><i></i>Keep this ✓</span>
+    <span class="hint">Tap a colour to show only that criterion</span>
+  </div>
+
+  <section class="student on" id="mus"></section>
+  <section class="student" id="quv"></section>
+</div>
+
+<script>
+/* A segment is plain text, or [text, criterion, note number]. A note: [criterion, title, why, fix (html), severity]. Severity "big" = an important mistake; anything else = a slip or a keeper. */
+const DATA = {
+mus: {
+  name: "Muslima", mock: "Mock 2 · Cambridge 21 Test 2 · 28 November", words: 224, minutes: 51,
+  q: "Some people say that in the digital age, theatres and cinemas are no longer important as people can watch all the entertainment they want online. Others argue that theatres and cinemas are still important both economically and culturally. Discuss both these views and give your own opinion.",
+  type: "Discuss both views + opinion",
+  crit: {
+    tr: [5.5, "Both views covered and an opinion given, but under 250 words, no real examples, and her own side reads like someone else's."],
+    cc: [6, "Clear 4-paragraph plan and good signposting. Body 2 is a list of one-sentence points, not a developed paragraph."],
+    lr: [6, "Good collocations (employment opportunities, national heritage), but some wrong word forms and choices (economical, thanks to)."],
+    gra: [6.5, "Mostly accurate, with a range of complex sentences. Slips with verb patterns (require to) and articles."]
+  },
+  band: 6.0,
+  paras: [
+    { lab: "Introduction",
+      seg: [["The impact of digital devices on various aspects of life is profound, and it can be seen in the significance of theatres and cinemas.","cc",1]," While some consider that people do not have to ",["go to cinemas","tr",2]," due to the conveniences technology provides, other people believe that they still have ",["economical","lr",3]," and cultural importance. ",["I personally believe that","good",4]," cinemas and theatres ",["play  a crucial role in a society","gra",5],"."],
+      notes: [
+        ["cc","A ‘template’ opening sentence","The examiner reads a sentence that could open any essay about technology. It uses up words but says nothing about this question.","<b>There is a debate over whether theatres and cinemas still matter now that films can be streamed at home.</b> (channel formula: <i>There is a debate over + what/whether…</i>)",""],
+        ["tr","Theatres go missing","The question is about theatres <i>and</i> cinemas. From here on almost every point is about films, so half of the topic gets lost.","Keep both nouns, or use one umbrella term: <b>theatres and cinemas / live and big-screen entertainment</b>",""],
+        ["lr","Wrong word form","<i>economical</i> means ‘saves money’ (an economical car). The question means ‘linked to the economy’. She writes <i>economically</i> correctly in the conclusion, so this is a slip.","<s>economical importance</s> → <b>economic importance</b>","slip"],
+        ["good","Opinion stated in the introduction ✓","Exactly what a ‘discuss both views + opinion’ intro must do. The examiner knows her position from line 3.","Make it the second half of one ‘While…’ sentence: <b>While some believe…, I agree with those who argue that…</b>",""],
+        ["gra","Article + spacing slip","‘Society’ in general takes no article. There is also a double space before ‘a’.","<s>play a crucial role in a society</s> → <b>play a crucial role in society</b>","slip"]
+      ],
+      verdict: "<b>Examiner:</b> position is clear (good for TR), but sentence 1 is filler and theatres disappear. The intro is 3 sentences where 2 would do.",
+      up: "There is a debate over whether theatres and cinemas still matter <mark>now that</mark> films and shows can be streamed at home. <mark>While some believe</mark> that online entertainment has made them unnecessary, <mark>I agree with those who argue that</mark> they remain important both economically and culturally."
+    },
+    { lab: "Body 1 · the view she disagrees with",
+      seg: [["On the one hand, cinemas and theatres are considered to be less important","good",1]," ",["thanks to several reasons","lr",2],". The primary one is the cost. ",["To explain this, families can have entertainment at home without buying expensive tickets.","tr",3]," Moreover, ",["the convenience smartphones and TVs offer can be noted as another reason","cc",4],". Unlike traditional cinemas, online services ",["do not require to travel","gra",5],". People can watch films anytime and anywhere ",["while not spending","gra",6]," money on transportation."],
+      notes: [
+        ["good","Fair to the other side ✓","Body 1 gives the view she does <i>not</i> hold, without attacking it. That is exactly the channel's rule for DBV.","Stronger topic sentence from the channel: <b>It is understandable why some people argue that…</b>",""],
+        ["lr","Wrong collocation","<i>thanks to</i> is for good results you are grateful for (thanks to her help…). Reasons are just reasons.","<s>thanks to several reasons</s> → <b>for several reasons</b>","slip"],
+        ["tr","An idea with no proof","‘Tickets are expensive’ is an idea, not support. A Band 7 paragraph adds a concrete example the examiner can picture.","<b>A monthly streaming subscription often costs less than one family trip to the cinema.</b>","big"],
+        ["cc","Padding","10 words to say ‘another reason is convenience’. Passive filler like <i>can be noted as</i> makes the line longer without saying more.","<b>Another reason is convenience.</b>",""],
+        ["gra","Verb pattern","<i>require</i> needs an object before <i>to</i>: require <u>someone</u> to do.","<s>do not require to travel</s> → <b>do not require people to travel</b>","slip"],
+        ["gra","Awkward linker","<i>while not + -ing</i> is unnatural here.","<s>while not spending</s> → <b>without spending</b>","slip"]
+      ],
+      verdict: "<b>Examiner:</b> two relevant reasons (cost, convenience) in a logical order, but each is one line. No example anywhere, so TR stays at 5.5–6.",
+      up: "<mark>It is understandable why some people argue that</mark> theatres and cinemas are losing their importance. The main reason is cost. <mark>For example,</mark> a monthly streaming subscription often costs less than a single family trip to the cinema, so many parents prefer to watch new releases at home. Another reason is convenience. Online services do not require people to travel or follow a fixed timetable, <mark>which means</mark> a film can be paused, rewatched or watched on a phone during a long journey."
+    },
+    { lab: "Body 2 · her own view",
+      seg: [["On the other hand, despite","cc",1]," the benefits of the digital devices, ",["it is assumed that","tr",2]," cinemas continue to have a vital role ",["since the economic benefits are attributed to them","lr",3],". They provide ",["employment opportunities","good",4]," for actors and cinema workers. Also, they ",["are thought to be","tr",2]," culturally significant as they ",["preserve culture, traditions and national heritage","good",4],". Furthermore, ",["they provide unique experiences as people can enjoy live performances","tr",5],"."],
+      notes: [
+        ["cc","Two contrast signals at once","<i>On the other hand</i> and <i>despite</i> both mean ‘contrast’. One is enough.","<b>Despite these arguments, I side with those who believe that…</b> (channel topic sentence for the view you support)",""],
+        ["tr","She hides her own opinion","This is <i>her</i> side, but <i>it is assumed</i> and <i>they are thought to be</i> make it sound like someone else's belief. The examiner asks: whose view is this? A weak position caps TR.","<s>it is assumed that…</s> → <b>I side with those who believe that…</b>","big"],
+        ["lr","Circular phrase","‘They are important because economic benefits are attributed to them’ says the same thing twice and sounds unnatural.","<b>…because they support a whole local economy.</b>",""],
+        ["good","Strong topic vocabulary ✓","<i>employment opportunities</i> and <i>preserve national heritage</i> are exactly the precise collocations LR 7 rewards.","Keep them, and add a detail: <b>ticket sellers, technicians, set designers</b>",""],
+        ["tr","A list, not an argument (plus a logic slip)","Three ideas get one sentence each with no example. Also, <i>live performances</i> happen in theatres, not cinemas.","Pick <b>two</b> ideas (jobs + culture), develop each, and give one example, e.g. <b>the Alisher Navoi Opera and Ballet Theatre in Tashkent</b>","big"]
+      ],
+      verdict: "<b>Examiner:</b> the most important paragraph is the weakest. Her opinion is softened by passives, and the ideas are listed, not explained. This is where the missing 30–50 words should go.",
+      up: "<mark>Despite these arguments, I side with those who believe that</mark> theatres and cinemas still matter. Economically, they support far more jobs than the actors we see: ticket sellers, technicians, set designers and the cafés around them all depend on audiences coming in person. Culturally, theatres keep national traditions alive. The Alisher Navoi Opera and Ballet Theatre in Tashkent, <mark>for instance,</mark> still stages Uzbek operas and ballets that many young people would never discover on a streaming platform. Moreover, a live performance creates a shared atmosphere that no phone screen can copy."
+    },
+    { lab: "Conclusion",
+      seg: ["In conclusion, ",["while online entertainment is more convenient and affordable,","good",1]," cinemas and theatres are still ",["economically and culturally valuable","good",2],"."],
+      notes: [
+        ["good","Concession + position in one sentence ✓","A while-clause that admits the other side and then restates her view. This is the channel's conclusion pattern.","Add <b>I believe</b> so the opinion is hers, and one reason.",""],
+        ["good","She knows the word form ✓","<i>economically</i> is correct here, which proves <i>economical</i> in the intro was a slip, not a gap.","",""]
+      ],
+      verdict: "<b>Examiner:</b> clear and accurate. With 224 words in total, though, every paragraph needed more, and this one can carry one extra reason.",
+      up: "To sum up, <mark>while</mark> streaming is cheaper and more convenient, <mark>I believe</mark> theatres and cinemas remain valuable, because they create jobs and keep cultural traditions alive in a way online platforms cannot."
+    }
+  ],
+  top: [
+    "<span class=k>Length:</span> 224 words, 26 short. She finished 9 minutes early, so this is a habit, not time. Target 260–280.",
+    "<span class=k>One specific example per body paragraph:</span> a price, a place, a name. This is the fastest way to move TR from 5.5 to 6.5+.",
+    "<span class=k>Own your opinion:</span> write your side with <i>I side with those who believe…</i>, not <i>it is assumed / they are thought to be</i>.",
+    "<span class=k>Develop, don't list:</span> two ideas with reason → result → example beat three one-liners."
+  ],
+  slips: [["economical","economic"],["thanks to several reasons","for several reasons"],["require to travel","require people to travel"],["in a society","in society"],["while not spending","without spending"]]
+},
+quv: {
+  name: "Quvonchbek", mock: "Mock 1 · Cambridge 21 Test 1 · 17 November", words: 197, minutes: null,
+  q: "The best way to provide enough homes in large cities is to build tall apartment blocks. To what extent do you agree or disagree with this statement?",
+  type: "To what extent do you agree or disagree",
+  crit: {
+    tr: [5, "No opinion in the introduction, and the position flips: Body 2 recommends ordinary flats, the conclusion backs skyscrapers. 197 words."],
+    cc: [5.5, "A clear paragraph plan, but some linkers are used wrongly (by virtue of this, that's why…highly likely)."],
+    lr: [5.5, "Good attempts (metropolises, prone to, outweigh), but invented phrases (fast-enhancing) and spoken English (way harder, i reckon)."],
+    gra: [5.5, "Basic agreement errors (they does, finding…are) and plural errors (a spacious apartments)."]
+  },
+  band: 5.0,
+  paras: [
+    { lab: "Introduction",
+      seg: ["In our ",["fast-enhancing","lr",1]," world, the population in many ",["metropolises","good",2]," is ",["growing vastly","lr",3],". ",["By virtue of this","cc",4],", ",["the governments are having concerns","gra",5]," about providing people with enough ",["living facilities","lr",6]," , and thinking of whether ",["constructing skyscrapers satisfy","gra",7]," people's needs to get apartments or not."],
+      notes: [
+        ["lr","Not a real phrase","<i>fast-enhancing</i> doesn't exist. Examiners notice invented phrases at once.","<s>fast-enhancing</s> → <b>fast-changing / rapidly urbanising</b>","slip"],
+        ["good","Good word ✓","<i>metropolises</i> is a precise synonym for ‘large cities’. This is the paraphrasing that earns LR.","",""],
+        ["lr","Wrong collocation","Populations grow <i>rapidly</i>, not <i>vastly</i>.","<s>growing vastly</s> → <b>growing rapidly</b>","slip"],
+        ["cc","Wrong linker","<i>By virtue of</i> means ‘because of a quality’ (by virtue of his age). Here we need a simple result linker.","<s>By virtue of this</s> → <b>As a result</b>",""],
+        ["gra","Article + stative verb","Governments in general take no <i>the</i>. <i>Have concerns</i> is not usually continuous.","<s>the governments are having concerns</s> → <b>governments are concerned</b>","slip"],
+        ["lr","Unnatural noun","We say <i>housing</i> or <i>homes</i>, not <i>living facilities</i>. There is also a space before the comma.","<s>living facilities ,</s> → <b>housing,</b>","slip"],
+        ["gra","Subject–verb agreement","An -ing subject (<i>constructing skyscrapers</i>) is singular. <i>or not</i> after <i>whether</i> is unnecessary here.","<s>constructing skyscrapers satisfy…or not</s> → <b>building skyscrapers is the answer</b>","slip"],
+        ["tr","No answer to the question","‘To what extent do you agree?’ needs your position in the introduction. Here the examiner finishes the intro and still doesn't know what he thinks.","Add: <b>I largely agree, because tall blocks house the most people on the least land.</b>","big"]
+      ],
+      verdict: "<b>Examiner:</b> the topic is introduced and there is a good synonym, but no position. For an agree/disagree essay, that is the first TR problem.",
+      up: "In many large cities, the population is growing faster than the supply of housing. <mark>Some argue that</mark> the best solution is to build tall apartment blocks. <mark>I largely agree with this view</mark>, because high-rise buildings can house the largest number of people on the smallest amount of land."
+    },
+    { lab: "Body 1 · for tall blocks",
+      seg: ["On the one hand, building tall apartment blocks is a ",["brilliant idea","lr",1]," as ",["they does not require","gra",2]," too much space and ",["dozens of homes fit in a single apartment","tr",3],". Moreover, ",["they look elegant","tr",4]," and ",["complete the individuals desires of living in a spacious apartments","gra",5],". ",["That's why the governments are highly likely to","cc",6]," construct such types of homes in big cities."],
+      notes: [
+        ["lr","Too informal","<i>brilliant</i> belongs in speech. In an essay, judge the idea calmly.","<s>a brilliant idea</s> → <b>an effective solution</b>","slip"],
+        ["gra","Subject–verb agreement","<i>they</i> + <i>do</i>. This is Band 5 grammar, and an examiner counts it every time.","<s>they does not require too much space</s> → <b>they do not take up much land</b>","big"],
+        ["tr","Logic slip, but the best idea in the essay","Many homes fit in one <i>building</i>, not one apartment. Saving land is the strongest argument, so it needs an example.","<b>In Singapore, about four in five residents live in high-rise public flats.</b>",""],
+        ["tr","Off the question","The question is about providing <i>enough homes</i>. Looking elegant does not help that, so the idea is irrelevant.","Replace with a relevant idea: <b>they can be built near transport and services</b>",""],
+        ["gra","Three errors in one line","<i>complete desires</i> → meet a wish; <i>individuals desires</i> needs an apostrophe; <i>a</i> + plural noun.","<b>meet many people's wish to live in a spacious apartment</b>","slip"],
+        ["cc","Contraction + wrong function","No contractions in essays. <i>highly likely</i> is a prediction, but this sentence wants to give a result.","<s>That's why the governments are highly likely to</s> → <b>That is why governments often choose to</b>",""]
+      ],
+      verdict: "<b>Examiner:</b> one strong idea (land) is mixed with an irrelevant one (elegance). The paragraph has no example and several basic grammar errors.",
+      up: "<mark>The main argument for</mark> tall apartment blocks is that they use land efficiently. A single 25-storey building can provide homes for hundreds of families on a plot where only a few houses would otherwise fit. Singapore is a good example: about four in five of its residents live in high-rise public flats, <mark>which has allowed</mark> a small island to house almost six million people."
+    },
+    { lab: "Body 2 · against tall blocks",
+      seg: ["On the other hand, those buildings ",["are not build","gra",1]," straightforwardly and ",["finding durable materials and construction experts are","gra",2]," ",["way harder","lr",3],". Besides, skyscrapers are ",["prone to","good",4]," many natural disasters like earthquakes and flooding. Thus, many people are afraid of purchasing such houses. ",["Instead, expanding cities and building more ordinary block of flats can be a great way of dealing with people's needs.","tr",5]],
+      notes: [
+        ["gra","Passive needs the past participle","be + <i>built</i>, not <i>build</i>.","<s>are not build straightforwardly</s> → <b>are not easy to build</b>","big"],
+        ["gra","-ing subject = singular","<i>Finding materials and experts</i> is one activity, so it takes <i>is</i>.","<s>finding…are</s> → <b>finding strong materials and skilled engineers is</b>","slip"],
+        ["lr","Spoken English","<i>way harder</i> is conversation. Use <i>much harder</i> or <i>considerably more difficult</i>.","<s>way harder</s> → <b>much harder</b>","slip"],
+        ["good","Natural collocation ✓ and a perfect local example","<i>prone to</i> is used correctly. For his own city, Tashkent, there is a real example: the 1966 earthquake.","<b>…such as Tashkent, which was badly damaged by the 1966 earthquake</b>",""],
+        ["tr","This sentence breaks his position","He recommends ordinary flats <i>instead</i>, then the conclusion says skyscrapers win. The examiner can't tell what he thinks. This is the main reason for TR 5.","Turn Body 2 into a concession: <b>Admittedly, … However, …</b>","big"]
+      ],
+      verdict: "<b>Examiner:</b> relevant problems (cost, earthquakes), but the last sentence argues for the opposite solution. Together with the conclusion, the position is contradictory.",
+      up: "<mark>Admittedly,</mark> skyscrapers are expensive and difficult to build, and in earthquake zones such as Tashkent, which was badly damaged in 1966, people may worry about living on the fifteenth floor. <mark>However,</mark> modern high-rise buildings are designed to withstand strong earthquakes, and spreading the high price of city land across hundreds of flats makes each home cheaper, not more expensive."
+    },
+    { lab: "Conclusion",
+      seg: ["In conclusion, ",["the advantages of building skyscrapers outweigh","good",1]," ",["the negatives of it","lr",2],", and ",["i reckon","lr",3]," that the governments should focus more on ",["tall block of flats construction","lr",4]," to provide people with enough homes."],
+      notes: [
+        ["good","Good structure ✓","<i>The advantages of X outweigh the disadvantages</i> is a clear, examiner-friendly way to state a position.","",""],
+        ["lr","Wrong noun","<i>negatives of it</i> is unnatural after <i>advantages</i>.","<s>the negatives of it</s> → <b>the disadvantages</b>","slip"],
+        ["lr","Informal + lowercase","<i>reckon</i> is spoken British English, and <i>I</i> is always a capital.","<s>i reckon</s> → <b>I believe</b>","slip"],
+        ["lr","Noun stacking","Four nouns in a row are hard to read.","<s>tall block of flats construction</s> → <b>building more high-rise blocks</b>","slip"],
+        ["tr","The position appears for the first time here","An opinion first stated in the last line, which contradicts Body 2, is the clearest TR 5 signal.","State the same opinion in the intro and keep it through every paragraph.","big"]
+      ],
+      verdict: "<b>Examiner:</b> the opinion is finally clear, but it comes too late and contradicts the paragraph above.",
+      up: "In conclusion, <mark>although</mark> high-rise blocks are harder to build, <mark>I believe</mark> they are the most effective way to provide enough homes in large cities, because they house the most people on the least land."
+    }
+  ],
+  top: [
+    "<span class=k>One position, start to finish:</span> say it in the intro, support it in the body, repeat it in the conclusion. Body 2 must not recommend the opposite.",
+    "<span class=k>Length:</span> 197 words, 53 short. Plan 40 minutes for Task 2 and aim for 260+.",
+    "<span class=k>Fix the grammar basics first:</span> they do · are built · finding X <u>is</u> · a + singular noun.",
+    "<span class=k>Formal register:</span> no <i>that's, way harder, brilliant, i reckon</i>.",
+    "<span class=k>Use the examples he already knows:</span> the Tashkent 1966 earthquake and Singapore's high-rise flats."
+  ],
+  slips: [["fast-enhancing","fast-changing"],["growing vastly","growing rapidly"],["they does","they do"],["are not build","are not built"],["a spacious apartments","a spacious apartment"],["way harder","much harder"],["i reckon","I believe"]]
+}};
+
+const NAMES = {tr:"Task Response", cc:"Coherence & Cohesion", lr:"Vocabulary", gra:"Grammar", good:"Keep this"};
+const COLORS = {tr:"var(--tr)", cc:"var(--cc)", lr:"var(--lr)", gra:"var(--gra)"};
+
+function build(key){
+  const d = DATA[key], root = document.getElementById(key);
+  let h = `<div class="q"><b>${d.mock.toUpperCase()} · ${d.type.toUpperCase()}</b>${d.q}</div><div class="board">`;
+  for (const c of ["tr","cc","lr","gra"]) h += `<div class="crit" style="--c:${COLORS[c]}"><div class="k">${NAMES[c].toUpperCase()}</div><div class="b">${d.crit[c][0].toFixed(1)}</div><p>${d.crit[c][1]}</p></div>`;
+  const pct = Math.min(100, d.words / 300 * 100);
+  h += `<div class="meter"><div><div class="k" style="font-size:12px;color:var(--muted)">TASK 2 BAND</div><div style="font:800 30px Manrope">${d.band.toFixed(1)}</div></div>
+    <div class="bar"><i style="width:${pct}%"></i><div class="tgt" style="left:${260/3}%;width:${100-260/3}%"></div><div class="mk" style="left:${250/3}%"><span>250 min</span></div></div>
+    <div style="font:800 15px Manrope">${d.words} words<div style="font:500 12.5px Manrope;color:var(--muted)">target 260–280 (striped)</div></div></div></div>`;
+  d.paras.forEach((p, pi) => {
+    const txt = p.seg.map(s => typeof s === "string" ? esc(s) : `<span class="hl ${s[1]}" data-n="${key}-${pi}-${s[2]}">${esc(s[0])}<sup>${s[2]}</sup></span>`).join("");
+    const notes = p.notes.map((n, ni) => `<div class="note ${n[0]}" data-n="${key}-${pi}-${ni+1}"><div class="h"><span class="n">${ni+1}</span>${NAMES[n[0]].toUpperCase()}<span class="sev ${n[4]==="big"?"big":""}">${n[4]==="big"?"IMPORTANT":n[4]==="slip"?"slip":""}</span></div><p><b>${n[1]}.</b> ${n[2]}</p>${n[3]?`<div class="fix">${n[3]}</div>`:""}</div>`).join("");
+    h += `<div class="para"><div class="essay"><div class="lab"><span>${pi+1} · ${p.lab.toUpperCase()}</span></div><div class="txt">${txt}</div>
+      <div class="verdict">${p.verdict}</div>
+      <details class="up"><summary>Band 7 version of this paragraph (her ideas, upgraded)</summary><div>${p.up}</div></details></div>
+      <div class="notes">${notes}</div></div>`;
+  });
+  h += `<div class="sum"><h3>${d.name}: the 4 things that move the band</h3><ol>${d.top.map(t=>`<li>${t}</li>`).join("")}</ol>
+    <h4>QUICK SLIPS (fix in 10 seconds)</h4><div class="slips">${d.slips.map(s=>`<span><s>${s[0]}</s> → ${s[1]}</span>`).join("")}</div></div>`;
+  root.innerHTML = h;
+}
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+build("mus"); build("quv");
+
+// tabs
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".student").forEach(s => s.classList.toggle("on", s.id === b.dataset.s));
+  window.scrollTo({ top: 0 });
+});
+// link highlight <-> note
+function link(n, on){ document.querySelectorAll(`[data-n="${n}"]`).forEach(e => e.classList.toggle("hot", on)); }
+document.addEventListener("mouseover", e => { const t = e.target.closest("[data-n]"); if (t) link(t.dataset.n, true); });
+document.addEventListener("mouseout", e => { const t = e.target.closest("[data-n]"); if (t) link(t.dataset.n, false); });
+document.addEventListener("click", e => {
+  const t = e.target.closest(".hl"); if (!t) return;
+  const note = [...document.querySelectorAll(`.note[data-n="${t.dataset.n}"]`)].find(x => x.offsetParent);
+  if (note) { note.scrollIntoView({ behavior: "smooth", block: "center" }); link(t.dataset.n, true); setTimeout(() => link(t.dataset.n, false), 1600); }
+});
+// criterion filter
+const active = new Set();
+document.querySelectorAll(".chip").forEach(c => c.onclick = () => {
+  const k = c.dataset.c; active.has(k) ? active.delete(k) : active.add(k);
+  document.body.classList.toggle("dim", active.size > 0);
+  document.querySelectorAll(".chip").forEach(x => x.classList.toggle("off", active.size > 0 && !active.has(x.dataset.c)));
+  document.querySelectorAll(".hl,.note").forEach(e => e.classList.toggle("show", [...active].some(a => e.classList.contains(a))));
+});
+</script>
+</body>
+</html>
