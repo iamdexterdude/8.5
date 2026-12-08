@@ -41,6 +41,7 @@ self.addEventListener("fetch", (e) => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== location.origin) return;
   if (url.pathname.endsWith("course-pack.json")) return; // private, never cached here
+  if (url.pathname.includes("/lessons/")) return; // lesson files open straight from the site, never the app shell
   e.respondWith(respond(req));
 });
 

@@ -45,7 +45,7 @@ if (priv) {
 // list every file for the service worker to cache, then stamp the version
 const files = [];
 (function walk(d) { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else files.push(relative(out, p).replaceAll("\\", "/")); } })(out);
-const assets = ["./", ...files.filter((f) => f !== "sw.js" && f !== "course-pack.json")];
+const assets = ["./", ...files.filter((f) => f !== "sw.js" && f !== "course-pack.json" && !f.startsWith("lessons/"))];
 const version = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 12);
 const swPath = join(out, "sw.js");
 writeFileSync(swPath, readFileSync(swPath, "utf8").replace('"__VERSION__"', JSON.stringify(version)).replace('"__ASSETS__"', JSON.stringify(assets)));
