@@ -33,7 +33,7 @@ export default async function (ctx) {
 
   // ---- a word from the teacher
   const note = hw.F.config?.todayNote;
-  if (note?.text && note.at !== store.S.kv["note-seen"]) root.append(h("section", { class: "tnote" }, h("div", { class: "tnote-k" }, "From your teacher"), h("p", null, note.text),
+  if (note?.text && note.at !== store.S.kv["note-seen"]) root.append(h("section", { class: "tnote" }, h("div", { class: "tnote-k" }, "From your teacher"), h("p", null, ...String(note.text).split("**").map((s, i) => (i % 2 ? h("b", null, s) : s))),
     h("button", { class: "btn small quiet", onclick: async (e) => { const box = e.currentTarget.closest(".tnote"); e.currentTarget.disabled = true; await dissolve(box); store.setSetting("note-seen", note.at); } }, "Got it")));
 
   // ---- the next small thing: what is waiting, or something small when nothing is
