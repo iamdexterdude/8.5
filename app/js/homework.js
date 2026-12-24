@@ -46,6 +46,14 @@ export function refresh(date = todayISO(), { force = false, timeout } = {}) {
         const v = await fetchDec(`hw/${d}.json`, { timeout });
         if (!same(F.hw[d], v)) { F.hw[d] = v; changed = true; }
       }
+      // older lists too: one that was changed after its lesson, and (once a day) any this phone never saw because it was closed that week
+      try {
+        const near = new Set(sinceLastLesson(date)), sweep = localStorage.getItem("eight-hwsweep") !== date, older = [];
+        for (let i = 1; i <= 21; i++) { const d = addDays(date, -i); if (!near.has(d) && (F.hw[d] || sweep)) older.push(d); }
+        const got = await Promise.all(older.map((d) => fetchDec(`hw/${d}.json`, { timeout })));
+        older.forEach((d, i) => { if (got[i] && !same(F.hw[d], got[i])) { F.hw[d] = got[i]; changed = true; } });
+        if (sweep) localStorage.setItem("eight-hwsweep", date);   // this device only: never synced with her account
+      } catch {}
       const cv = await fetchDec("config.json", { timeout });
       if (!same(F.config, cv)) { F.config = cv; changed = true; }
       await syncClassConfig(cv);
