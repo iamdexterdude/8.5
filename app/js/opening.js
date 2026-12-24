@@ -1,7 +1,7 @@
 // The opening: one line of light that never breaks, led by one gold point.
 //
 // It goes through the exam in order. Listen: the line is a sound. Read: it folds into a page of nine lines, and the gold
-// point reads down it and stops half way along line eight. Write: the page unspools into the student's own name, by hand.
+// point reads down it and stops half way along line eight. Write: the page unspools into the names of the class, by hand, her own first.
 // Speak: the name becomes a voice, the voice a ring, and one twist makes the ring an 8. The gold point, which has led since
 // the first frame, drops into its place, and it is the half point. Then the point opens, and the app is already inside it.
 //
@@ -87,8 +87,9 @@
     "}"].join("\n");
 
   /* ------------------------------------------------ the film ------------------------------------------------ */
-  // canvas: a canvas or an offscreen one. o: { name, skill (-1 the whole film, 0..3 one skill), hour, vice, pic, still, W, H, dpr }. tell(what, value) reports cues.
+  // canvas: a canvas or an offscreen one. o: { names, skill (-1 the whole film, 0..3 one skill), hour, vice, pic, still, W, H, dpr }. tell(what, value) reports cues.
   function film(canvas, o, tell) {
+    var NAMES = (o.names || []).map(function (n) { return String(n).replace(/[\u2018\u2019\u02BB\u02BC`\u00B4]/g, "'").split("").filter(function (c) { return GLYPHS[c]; }).join(""); }).filter(Boolean); if (!NAMES.length) NAMES = ["hello"];
     var gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: "high-performance" });
     if (!gl) return null;
     var W = o.W, H = o.H, dpr = o.dpr, full = o.skill < 0;
@@ -139,11 +140,13 @@
       for (j = 0; j < LINE; j++) { d = V[j] * total * .99999; while (d > done + words[k][1] - words[k][0]) { done += words[k][1] - words[k][0]; k++; } w = words[k]; x = w[0] + d - done; var edge = Math.min(1, (x - w[0]) / 5, (w[1] - x) / 5);
         var h1 = Math.abs(Math.sin(k * 12.9898) * 43758.5) % 1, h2 = Math.abs(Math.sin(k * 78.233) * 43758.5) % 1, m = (w[0] + w[1]) / 2, tall = (x - m - (h2 - .5) * (w[1] - w[0]) * .8) / 1.7;
         pg.x[j] = x; pg.y[j] = w[2] + (Math.sin(x * (.78 + h1 * .3) + k * 2.1) * .6 + Math.sin(x * (1.31 + h2 * .3) + k) * .4) * pitch * .13 * edge + (h1 > .35 ? Math.exp(-tall * tall) * pitch * (h1 > .7 ? .3 : -.34) : 0); pg.hot[j] = w[3]; }
-      // the name, by hand
-      var text = (o.name || "").replace(/[\u2018\u2019\u02BB\u02BC`\u00B4]/g, "'").split("").filter(function (c) { return GLYPHS[c]; }).join("") || "hello", strokes = [], pen = 0;
-      text.split("").forEach(function (c) { var g = GLYPHS[c].split("|"); if (g[1]) g[1].split(";").forEach(function (s) { strokes.push(curve(s.split(" ").map(function (q) { q = q.split(","); return [pen + +q[0], -q[1]]; }), 7)); }); pen += +g[0]; });
-      var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; strokes.forEach(function (s) { s.forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }); });
-      var sc = Math.min(Math.min(W * .82, 620) / (x1 - x0), Math.min(H * .2, 170) / (y1 - y0), .62), ru = resample(strokes.map(function (s) { return s.map(function (q) { return [(q[0] - (x0 + x1) / 2) * sc, (q[1] - (y0 + y1) / 2) * sc]; }); }));
+      // the names, by hand: one under another, each a little to one side of the last, the way people sign the same page
+      var signed = NAMES.map(function (text) { var st = [], pen = 0, x0 = 1e9, x1 = -1e9; text.split("").forEach(function (c) { var g = GLYPHS[c].split("|"); if (g[1]) g[1].split(";").forEach(function (q) { st.push(curve(q.split(" ").map(function (v) { v = v.split(","); return [pen + +v[0], -v[1]]; }), 7)); }); pen += +g[0]; });
+        var y0 = 1e9, y1 = -1e9; st.forEach(function (l) { l.forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }); }); return { st: st, x: (x0 + x1) / 2, w: x1 - x0, y0: y0, y1: y1 }; });
+      var many = signed.length, wide = Math.max.apply(null, signed.map(function (g) { return g.w; })), gap = 268, tallest = (many - 1) * gap + signed[many - 1].y1 - signed[0].y0;
+      var sc = Math.min(Math.min(W * (many > 1 ? .74 : .82), 620) / wide, Math.min(H * (many > 1 ? .335 : .2), many > 1 ? 320 : 170) / tallest, .62), top = -(signed[0].y0 + (many - 1) * gap + signed[many - 1].y1) / 2, side = many > 1 ? Math.min(W * .045, 34) : 0, strokes = [];
+      signed.forEach(function (g, n) { var dx = side * [-1, 1, -.25, .7, -.6][n % 5]; g.st.forEach(function (l) { strokes.push(l.map(function (q) { return [(q[0] - g.x) * sc + dx, (q[1] + n * gap + top) * sc]; })); }); });
+      var ru = resample(strokes);
       nm = { x: new Float32Array(LINE), y: new Float32Array(LINE), w: Math.min(1, ru.len / LINE * 1.5) };
       for (j = 0; j < LINE; j++) { d = ru.read(V[j] * ru.len); nm.x[j] = d[0]; nm.y[j] = d[1]; }
       // the mark: a ring twisted once (two loops and a true crossing), and the five; each is five fine threads side by side
@@ -172,6 +175,9 @@
       if (sk === 3) { T.st.splice(2, 1); T.st[1][0] = ring; }
       CUES = [[.3, sk], [2.55, -1], [3.2, 9]];
     }
+    // more names take a little longer to write, and everything after them waits
+    var LATE = 0; T.st.forEach(function (s) { if (s[0] === write) { LATE = .32 * (NAMES.length - 1); s[3] += LATE; if (LATE) LATE += .4; } else if (LATE) s[1] += LATE; });
+    if (LATE) { T.five[0] += LATE; T.open += LATE; ["hum", "voice", "twist", "drop"].forEach(function (k) { T[k] = [T[k][0] + LATE, T[k][1] + LATE]; }); CUES = CUES.map(function (c, j) { return c[0] > (full ? 4 : 1) ? [c[0] + LATE, c[1]] : c; }); }
     LAND = T.drop[1]; END = LAND + (full ? 1.75 : 1.35);
     var at = function (id) { for (var j = 0; j < T.st.length; j++) if (T.st[j][0] === id) return j; return -1; };
     var ox = 0, oy = 0, oz = 0, ow = 0;
@@ -226,6 +232,7 @@
 
     // the camera: it turns to show the depth of each shape, and is square on when there is something to read
     var CAM = full ? [[0, .2, 0], [.8, .46, .16], [1.9, .36, .12], [2.75, -.30, .14], [3.5, -.10, .04], [4.1, .26, .10], [5.1, 0, 0], [5.9, -.28, .10], [6.55, .62, .06], [7.5, 0, 0]] : [[0, .2, 0], [.7, .4, .1], [1.5, .06, .02], [2.0, -.2, .05], [2.45, .5, .04], [3.2, 0, 0]];
+    if (LATE) CAM = CAM.map(function (c) { return c[0] > (full ? 4.5 : 1) ? [c[0] + LATE, c[1], c[2]] : c; });
     function camera(t) { var j = 0; while (j < CAM.length - 1 && CAM[j + 1][0] <= t) j++; if (j === CAM.length - 1) return [0, 0]; var e = span(t, CAM[j][0], CAM[j + 1][0]); e = e * e * (3 - 2 * e); return [mix(CAM[j][1], CAM[j + 1][1], e), mix(CAM[j][2], CAM[j + 1][2], e)]; }
 
     /* -- the light: hour by hour over Tashkent -- */
@@ -362,7 +369,10 @@
 
   var calm = matchMedia("(prefers-reduced-motion: reduce)").matches, steps = el.querySelectorAll(".skills span"), cv = el.querySelector("canvas"), worker = null, act = null, over = false, done, gone = new Promise(function (r) { done = r; });
   var ratio = function () { return Math.min(2, window.devicePixelRatio || 1); }, box = function () { return [el.clientWidth || innerWidth, el.clientHeight || innerHeight, ratio()]; };
-  var opts = { name: (kv.name || "").trim().split(/\s+/)[0].slice(0, 14), skill: skill, hour: (now.getUTCHours() + 5 + now.getUTCMinutes() / 60) % 24, vice: vice, pic: vice ? new URL("img/vice-bay.jpg", location.href).href : null, still: calm };
+  // everyone in the class signs the page: whoever is holding the phone first, then the rest (the list comes with the class settings)
+  var first = function (n) { return String(n || "").trim().split(/\s+/)[0].slice(0, 14); }, slug = function (n) { return n.toLowerCase().replace(/[^a-z]/g, ""); }, names = [];
+  [kv.name].concat((kv.classConfig && kv.classConfig.names) || []).map(first).forEach(function (n) { if (n && names.length < 5 && !names.some(function (m) { return slug(m) === slug(n); })) names.push(n); });
+  var opts = { names: names, skill: skill, hour: (now.getUTCHours() + 5 + now.getUTCMinutes() / 60) % 24, vice: vice, pic: vice ? new URL("img/vice-bay.jpg", location.href).href : null, still: calm };
   if (qs.has("hour")) opts.hour = +qs.get("hour");
   function finish() { if (over) return; over = true; el.remove(); if (worker) worker.terminate(); done(); }
   function plain() { act = null; el.classList.add("plain"); tell("cue", 9); }   // no graphics on this device: the mark in type, still and quiet
