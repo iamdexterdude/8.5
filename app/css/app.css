@@ -1620,3 +1620,5 @@ nav a[data-tab="homework"][aria-current] .lb, nav a[data-tab="homework"].on .lb 
 .sh-result li { display: flex; gap: 6px; align-items: flex-start; } .sh-result li.bad { color: var(--danger); font-weight: 600; } .sh-result li.ok { color: var(--text-2); }
 .sh-result li .ic { flex: none; margin-top: 4px; }
 .sh-mine { max-width: 280px; }
+/* the New badge hugs its words, whatever box it sits in */
+.hwtask .hwnew, .ex-card .ex-badge { display: inline-flex; width: max-content; max-width: 100%; justify-self: start; align-self: flex-start; }
