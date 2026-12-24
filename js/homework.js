@@ -170,26 +170,43 @@ export async function addWords(date, step, task) {
 }
 
 // ---------- the relay: her files and short lines reach the teacher; small reports let Teacher mode see how she is doing ----------
-const toB64 = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
-export async function relay(body, { timeout = 60000 } = {}) {
+const toB64 = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => { const d = String(r.result), k = d.indexOf(";base64,"); res(k < 0 ? "" : d.slice(k + 8)); }; r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
+export async function relay(body, { timeout = 60000, onProgress } = {}) {
   if (teacherDevice() && !viewingAs() && STUDENT_OPS.has(body?.op)) return { ok: true, sent: [] };
   if (viewingAs() && STUDENT_OPS.has(body?.op)) { if (body.op === "upload" || body.op === "notify") import("./ui.js").then((u) => u.toast(`Viewing as ${viewingAs()}: nothing was sent.`)); return { ok: true, sent: [] }; }
+  if (onProgress) return relayWithProgress(body, timeout, onProgress);
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), timeout);
   try {
     const r = await fetch(RELAY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctl.signal });
     const j = await r.json().catch(() => ({})); if (!j.ok) throw new Error(j.error || "relay " + r.status); return j;
   } finally { clearTimeout(t); }
 }
-async function sendOne(item) { await relay({ op: "upload", name: item.name, type: item.blob.type || "application/octet-stream", caption: item.caption, data: await toB64(item.blob) }); }
+// the same request, with how much of it has left the phone (0 to 1)
+function relayWithProgress(body, timeout, onProgress) {
+  return new Promise((res, rej) => {
+    const x = new XMLHttpRequest(); x.open("POST", RELAY); x.timeout = timeout; x.setRequestHeader("Content-Type", "application/json");
+    x.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(e.loaded / e.total); };
+    x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch {} j.ok ? res(j) : rej(new Error(j.error || "relay " + x.status)); };
+    x.onerror = () => rej(new Error("no connection")); x.ontimeout = () => rej(new Error("too slow"));
+    x.send(JSON.stringify(body));
+  });
+}
+// a big file gets the time it needs on a slow connection (down to about 25 KB a second)
+async function sendOne(item, onProgress) { await relay({ op: "upload", name: item.name, type: item.blob.type || "application/octet-stream", caption: item.caption, data: await toB64(item.blob) }, { timeout: Math.max(60000, item.blob.size / 18), onProgress }); }
+const hopeless = (e) => /too large|no file|bad recording/i.test(e?.message || "");   // the relay will never take it: trying again does not help
 
-export async function sendFiles({ date, label, files, note = "" }) {
-  if (String(date).startsWith("preview")) return "sent";
+// tries: how many times to try before keeping it for later. onProgress: 0 to 1 over all the files
+export async function sendFiles({ date, label, files, note = "", tries = 1, onProgress }) {
+  if (String(date).startsWith("preview")) { onProgress?.(1); return "sent"; }
   const results = [];
   for (const f of files) {
     const caption = `${nameOf()} | ${date} | ${label}${note ? "\n" + note : ""}`.slice(0, 1000);
     const item = { id: uid(), date, label, name: f.name, blob: f.blob, caption, createdAt: new Date().toISOString() };
-    try { await sendOne(item); results.push("sent"); }
-    catch (e) { await db.put("outbox", item); results.push("queued"); }
+    const part = onProgress && ((p) => onProgress((results.length + p) / files.length));
+    for (let turn = 1; ; turn++) {
+      try { await sendOne(item, part); results.push("sent"); break; }
+      catch (e) { if (turn >= tries || !navigator.onLine || hopeless(e)) { await db.put("outbox", item); results.push("queued"); break; } await new Promise((r) => setTimeout(r, 1500 * turn)); }
+    }
   }
   store.changed();
   return results.every((r) => r === "sent") ? "sent" : "queued";
@@ -201,7 +218,7 @@ let flushing = false;
 export async function flushOutbox() {
   if (flushing || !navigator.onLine) return 0;
   flushing = true; let n = 0;
-  try { for (const item of await db.all("outbox")) { try { await sendOne(item); await db.del("outbox", item.id); n++; } catch { break; } } }
+  try { for (const item of await db.all("outbox")) { try { await sendOne(item); await db.del("outbox", item.id); n++; } catch (e) { if (hopeless(e)) continue; break; } } }
   finally { flushing = false; }
   if (n) store.changed();
   return n;
