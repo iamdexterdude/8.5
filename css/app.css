@@ -1622,3 +1622,4 @@ nav a[data-tab="homework"][aria-current] .lb, nav a[data-tab="homework"].on .lb 
 .sh-mine { max-width: 280px; }
 /* the New badge hugs its words, whatever box it sits in */
 .hwtask .hwnew, .ex-card .ex-badge { display: inline-flex; width: max-content; max-width: 100%; justify-self: start; align-self: flex-start; }
+:is(.hwtasks, .hwv, main) .hwtask.isnew { padding: 14px 14px 18px; border-radius: 20px; margin-bottom: 16px; }
