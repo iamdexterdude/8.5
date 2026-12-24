@@ -7,7 +7,8 @@ import * as hw from "../homework.js";
 import { imagesToPdf } from "../pdf.js";
 import { toast } from "../ui.js";
 import { speaking, reading } from "./rooms.js";
-import { examiner, shadow } from "./rooms2.js";
+import { examiner } from "./rooms2.js";
+import { shadow } from "./shadow.js";
 
 const slug = (s) => String(s || "work").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "work";
 // what she has picked or recorded in a step survives a re-render of the screen
