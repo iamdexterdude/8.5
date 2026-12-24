@@ -215,23 +215,16 @@ async function boot() {
   hideSplash();
 }
 
-// the opening screen folds into the dot of 8.5 once the first screen is drawn and the mark has had its moment
+// the first screen is drawn: the opening finishes its film, then the gold point of 8.5 opens and this screen is inside it (js/opening.js)
 export function hideSplash() {
   const s = document.getElementById("splash");
   if (!s || s.dataset.gone) return Promise.resolve();
   s.dataset.gone = "1";
-  const start = window.__splash?.start || Date.now(), min = matchMedia("(prefers-reduced-motion: reduce)").matches ? 600 : 9400;   // the four movements take about 9 s
+  const start = window.__splash?.start || Date.now();
+  // the stylesheet is loaded without blocking the first paint; the opening stays until it has arrived (or 8 s, if it never does)
+  const cssReady = () => window.__cssReady || [...document.styleSheets].some((x) => /app\.css/.test(x.href || "")) || Date.now() - start > 8000;
   return new Promise((res) => {
-    const go = () => {
-      const r = s.querySelector(".dot")?.getBoundingClientRect();
-      s.style.setProperty("--x", `${r ? r.left + r.width / 2 : innerWidth / 2}px`); s.style.setProperty("--y", `${r ? r.top + r.height / 2 : innerHeight / 2}px`);
-      void s.offsetWidth;   // settle the start of the fold before it begins (no animation frame needed: a hidden tab has none)
-      s.classList.add("out");
-      setTimeout(() => { if (s.isConnected) { s.remove(); res(); } }, 850);
-    };
-    // the stylesheet is loaded without blocking the first paint; the opening stays until it has arrived (or 8 s, if it never does)
-    const cssReady = () => window.__cssReady || [...document.styleSheets].some((s) => /app\.css/.test(s.href || "")) || Date.now() - start > 8000;
-    const tick = setInterval(() => { if ((window.__splash?.skip || Date.now() - start >= min) && cssReady()) { clearInterval(tick); go(); } }, 50);
+    const tick = setInterval(() => { if (!cssReady()) return; clearInterval(tick); if (window.__splash?.exit) window.__splash.exit().then(res); else { s.remove(); res(); } }, 50);
   });
 }
 boot().catch((e) => {

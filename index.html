@@ -14,6 +14,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preload" href="js/opening.js" as="script">
   <link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
   <!-- the stylesheet does not block the first paint: the opening below is inline and shows at once; the app waits for the sheet before the opening folds away -->
   <link rel="preload" href="css/app.css" as="style" onload="this.onload=null;this.rel='stylesheet';window.__cssReady=true">
@@ -24,116 +25,31 @@
   </script>
   <style>
     @font-face { font-family: "Bricolage"; src: url("fonts/display.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
-    /* The opening, in four movements. One: the lower ring draws itself in light. Two: a small ring is born in the centre of
-       the big one and rises through it, smoothly, to become the upper half of the 8. Three: the 8 stands alone with a line
-       that says eight is not the goal, and words rain the whole height of the screen and pool at the bottom. Four: every
-       word flies to one place and becomes the .5, which is inked out of them and lights up with a mirror shine; the line of
-       encouragement arrives. Then the screen folds into the dot. Inline so it is the very first thing painted. */
-    #splash { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: #0B1120; color: #F4F1E8; overflow: hidden; -webkit-user-select: none; user-select: none; touch-action: manipulation;
-      clip-path: circle(150% at var(--x, 50%) var(--y, 50%)); transition: clip-path .75s cubic-bezier(.7, 0, .25, 1), opacity .5s; }
-    #splash.out { clip-path: circle(0% at var(--x, 50%) var(--y, 50%)); }
-    /* the very first open: only the quiet ink and glow, until the welcome takes over */
-    #splash.first .stage, #splash.first .bar, #splash.first .hint, #splash.first canvas.rain { display: none; }
-    #splash .glow { position: absolute; inset: -30%; pointer-events: none; opacity: .9;
-      background: radial-gradient(42% 38% at 30% 35%, rgba(43, 79, 208, .55), transparent 65%), radial-gradient(38% 34% at 72% 62%, rgba(62, 207, 200, .40), transparent 65%), radial-gradient(30% 28% at 55% 20%, rgba(229, 180, 80, .22), transparent 65%);
-      animation: sp-aurora 9s ease-in-out infinite alternate; }
-    #splash .ikat { position: absolute; inset: -20%; width: 140%; height: 140%; opacity: .11; mix-blend-mode: screen; animation: sp-drift 40s linear infinite alternate; -webkit-mask-image: radial-gradient(60% 60% at 50% 50%, #000 20%, transparent 100%); mask-image: radial-gradient(60% 60% at 50% 50%, #000 20%, transparent 100%); }
-    #splash canvas.rain { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
-    #splash .stage { position: relative; z-index: 2; display: grid; justify-items: center; gap: 26px; padding: 24px; width: min(86vw, 440px); }
-    #splash svg.mark { width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 0 18px rgba(62, 207, 200, .35)) drop-shadow(0 0 2px rgba(255, 255, 255, .25)); animation: sp-breathe 3.6s ease-in-out 8.8s infinite; }
-    #splash .s, #splash .gl, #splash .shine { fill: none; stroke-width: 15; stroke-linecap: round; stroke-linejoin: round; }
-    #splash .s { stroke: url(#sp-g); }
-    /* one: the lower ring draws itself; the stroke is parked beyond the path's end, so not even a round cap shows early */
-    #splash .s2 { stroke-dasharray: 1 1.3; stroke-dashoffset: 1.15; opacity: 0; animation: sp-draw .9s cubic-bezier(.55, 0, .15, 1) .15s forwards; }
-    /* two: the small ring is born at the heart of the big one, grows there, and rises through it into its place on top */
-    #splash .topg { transform-box: view-box; transform-origin: 72px 50px; transform: translateY(70px) scale(0); opacity: 0; animation: sp-birth 1.8s cubic-bezier(.2, .8, .2, 1) 1s forwards; }
-    /* the whole mark sits centred while it is only an 8, then slides left to make room for the .5 */
-    #splash .markg { transform-box: view-box; transform: translateX(88px); animation: sp-slide .8s cubic-bezier(.6, 0, .2, 1) 5.35s forwards; }
-    /* four: once the words have gathered, the dot and the five are inked out of them, then a mirror shine runs along the five */
-    #splash .dot { fill: #E5B450; filter: drop-shadow(0 0 10px rgba(229, 180, 80, .8)); }
-    #splash .dotg { transform-box: view-box; transform-origin: 135px 152px; transform: scale(0); opacity: 0; animation: sp-ink .7s cubic-bezier(.2, .8, .3, 1) 7.35s forwards; }
-    #splash .s3 { opacity: 0; transform-box: view-box; transform-origin: 217px 90px; transform: scale(1.04); animation: sp-ink .8s cubic-bezier(.2, .8, .3, 1) 7.4s forwards; }
-    #splash .gl { stroke: #fff; stroke-dasharray: .07 1; stroke-dashoffset: 1.07; opacity: 0; animation: sp-glint 6.5s cubic-bezier(.4, 0, .2, 1) 8.8s infinite; }
-    #splash .shine { stroke: #fff; stroke-width: 13; stroke-dasharray: .34 1; stroke-dashoffset: 1.34; opacity: 0; animation: sp-shine 1.5s cubic-bezier(.3, 0, .2, 1) 8.1s forwards; }
-    #splash.out .dotg { animation: sp-flare .7s ease-in forwards; }
-    /* the words: first the line that says eight is not enough, then the line of encouragement, in the same place */
-    #splash .lines { display: grid; justify-items: center; width: 100%; }
-    #splash .lines > p { grid-area: 1 / 1; margin: 0; text-align: center; font: 500 clamp(17px, 4.6vw, 21px)/1.35 "Bricolage", "Segoe UI", system-ui, sans-serif; color: #C9D1E3; letter-spacing: -0.005em; opacity: 0; transform: translateY(10px); max-width: 34ch; }
-    #splash .lines b { color: #fff; font-weight: 600; }
-    #splash #sp-eight { animation: sp-rise .8s cubic-bezier(.2, .7, .2, 1) 2.9s forwards, sp-fade .5s ease 6.9s forwards; }
-    #splash #sp-line { animation: sp-rise .9s cubic-bezier(.2, .7, .2, 1) 8.1s forwards; }
-    #splash .bar { position: absolute; bottom: max(34px, env(safe-area-inset-bottom)); left: 50%; width: 120px; height: 2px; margin-left: -60px; border-radius: 2px; background: rgba(255, 255, 255, .12); overflow: hidden; }
-    #splash .bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #8FAEFF, #3ECFC8, #E5B450); transform: scaleX(0); transform-origin: left; animation: sp-fill 8.8s cubic-bezier(.3, .6, .3, 1) .2s forwards; }
-    #splash.out .bar i { transform: scaleX(1); transition: transform .25s; }
-    #splash .hint { position: absolute; bottom: max(14px, calc(env(safe-area-inset-bottom) - 2px)); left: 0; right: 0; text-align: center; font: 500 11px/1 "Bricolage", "Segoe UI", system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: rgba(201, 209, 227, .45); opacity: 0; animation: sp-rise 1s ease 3.2s forwards; }
-    @keyframes sp-draw { from { stroke-dashoffset: 1.15; opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
-    /* the birth: a point of light at the heart of the big ring swells into a small ring, breathes once, then rises through the
-       ring's wall and settles on top with the softest overshoot; every segment eases, nothing snaps */
-    @keyframes sp-birth {
-      0% { transform: translateY(70px) scale(0); opacity: 0; animation-timing-function: cubic-bezier(.2, .6, .3, 1); }
-      18% { transform: translateY(70px) scale(.5); opacity: 1; animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-      30% { transform: translateY(68px) scale(.44); animation-timing-function: cubic-bezier(.5, 0, .1, 1); }
-      76% { transform: translateY(-5px) scale(.98); animation-timing-function: cubic-bezier(.3, 0, .4, 1); }
-      90% { transform: translateY(2px) scale(1.01); animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
-      100% { transform: translateY(0) scale(1); opacity: 1; }
-    }
-    @keyframes sp-slide { to { transform: translateX(0); } }
-    @keyframes sp-ink { from { opacity: 0; } 60% { opacity: 1; } to { opacity: 1; transform: scale(1); } }
-    @keyframes sp-shine { 0% { opacity: 0; stroke-dashoffset: 1.34; } 10% { opacity: .9; } 80% { opacity: .9; stroke-dashoffset: -.34; } 100% { opacity: 0; stroke-dashoffset: -.34; } }
-    @keyframes sp-glint { 0% { opacity: 0; stroke-dashoffset: 1.07; } 4% { opacity: .95; } 30% { opacity: .95; stroke-dashoffset: -.07; } 31%, 100% { opacity: 0; stroke-dashoffset: -.07; } }
-    @keyframes sp-flare { to { transform: scale(2.6); opacity: 0; } }
-    @keyframes sp-rise { to { opacity: 1; transform: none; } }
-    @keyframes sp-fade { to { opacity: 0; transform: translateY(-8px); } }
-    @keyframes sp-fill { to { transform: scaleX(.86); } }
-    @keyframes sp-breathe { 50% { transform: scale(1.025); filter: drop-shadow(0 0 26px rgba(62, 207, 200, .5)) drop-shadow(0 0 2px rgba(255, 255, 255, .35)); } }
-    @keyframes sp-aurora { to { transform: translate3d(4%, -3%, 0) rotate(3deg) scale(1.08); } }
-    @keyframes sp-drift { to { transform: translate3d(-4%, 3%, 0); } }
-    @media (prefers-reduced-motion: reduce) {
-      #splash .s2 { stroke-dashoffset: 0; opacity: 1; animation: none; } #splash .gl, #splash .shine, #splash canvas.rain { display: none; } #splash .glow, #splash .ikat { animation: none; }
-      #splash .topg, #splash .markg, #splash .dotg, #splash .s3 { transform: none; opacity: 1; animation: none; } #splash svg.mark { animation: none; }
-      #splash #sp-eight { display: none; } #splash #sp-line, #splash .hint { animation: sp-rise .4s ease forwards; }
-      #splash { transition: opacity .4s; } #splash.out { clip-path: none; opacity: 0; }
-    }
-    /* ---------- Vice Night loading screen (when the teacher has the vibe on): a sunset city, original art ---------- */
-    #splash.vice { background: linear-gradient(180deg, #0B0420 0%, #2A0B4E 34%, #6B1366 56%, #C2266F 70%, #FF6A3D 82%, #FFB23F 90%, #12082A 90.2%); }
-    #splash.vice { background: #2A0B4E url("img/vice-bay.jpg") 64% 50% / cover no-repeat; }
-    #splash.vice::before { content: ""; position: absolute; inset: 0; z-index: 0; background: linear-gradient(180deg, rgba(11, 4, 32, .45), rgba(11, 4, 32, .05) 35%, rgba(11, 4, 32, .1) 60%, rgba(11, 4, 32, .75)); }
-    #splash.vice .vsun, #splash.vice .vcity, #splash.vice .vgrid, #splash.vice .vpalm { display: none; }
-    #splash.vice .glow, #splash.vice .ikat { display: none; }
-    #splash.vice .vsun { position: absolute; left: 50%; bottom: 10%; width: 62vmin; height: 62vmin; margin-left: -31vmin; border-radius: 50%; z-index: 0;
-      background: linear-gradient(180deg, #FFE45C 0%, #FF9A3D 45%, #FF2E93 100%);
-      -webkit-mask: linear-gradient(180deg, #000 0 50%, transparent 50% 54%, #000 54% 62%, transparent 62% 66%, #000 66% 73%, transparent 73% 78%, #000 78% 84%, transparent 84% 90%, #000 90%);
-              mask: linear-gradient(180deg, #000 0 50%, transparent 50% 54%, #000 54% 62%, transparent 62% 66%, #000 66% 73%, transparent 73% 78%, #000 78% 84%, transparent 84% 90%, #000 90%);
-      filter: drop-shadow(0 0 50px rgba(255, 46, 147, .7)); animation: v-sunrise 2.4s cubic-bezier(.2, .8, .2, 1) both, v-pulse 5s ease-in-out 2.4s infinite alternate; }
-    #splash.vice .vcity { position: absolute; left: 0; right: 0; bottom: 10%; height: 30vh; z-index: 1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 200' preserveAspectRatio='none'%3E%3Cpath fill='%23180630' d='M0 200V140h30v-30h22v40h18V90h26v-20h10v20h20v60h16v-80h30v-40h8v40h22v110h20V120h34V60h14V30h6v30h14v90h18v-50h28v60h16V80h10V50h20v30h12v80h20v-60h30v40h18V70h12V20h4v50h12v100h22v-40h26v50h20V90h30v60h16v-30h20v-60h10v60h24v80h18v-50h32v60z'/%3E%3Cg fill='%23FF2E93' opacity='.75'%3E%3Crect x='112' y='80' width='4' height='4'/%3E%3Crect x='250' y='70' width='4' height='4'/%3E%3Crect x='262' y='90' width='4' height='4'/%3E%3Crect x='430' y='60' width='4' height='4'/%3E%3Crect x='560' y='80' width='4' height='4'/%3E%3C/g%3E%3Cg fill='%2320F0E8' opacity='.7'%3E%3Crect x='180' y='110' width='4' height='4'/%3E%3Crect x='330' y='120' width='4' height='4'/%3E%3Crect x='470' y='90' width='4' height='4'/%3E%3Crect x='690' y='100' width='4' height='4'/%3E%3C/g%3E%3C/svg%3E") bottom / 100% 100% no-repeat;
-      animation: v-up 1.6s cubic-bezier(.2, .8, .2, 1) .3s both; }
-    #splash.vice .vgrid { position: absolute; left: -50%; right: -50%; bottom: 0; height: 10%; z-index: 1; transform: perspective(200px) rotateX(55deg); transform-origin: 50% 100%;
-      background: repeating-linear-gradient(90deg, rgba(32, 240, 232, .7) 0 2px, transparent 2px 60px), repeating-linear-gradient(180deg, rgba(255, 46, 147, .85) 0 2px, transparent 2px 22px), #160A33; animation: v-road 1.2s linear infinite; }
-    #splash.vice .vpalm { position: absolute; bottom: 8%; z-index: 2; height: 52vh; width: 26vh; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 400'%3E%3Cg fill='%230A0318'%3E%3Cpath d='M96 400c4-90 10-170 34-262l8 2c-22 92-28 172-30 260z'/%3E%3Cpath d='M134 140c-30-30-80-36-118-16 40-6 78 4 112 26zM134 140c10-40 46-70 88-74-34 16-62 42-80 80zM134 140c36-16 76-8 100 18-30-14-62-16-96-8zM134 140c-36 2-70 26-84 62 20-30 50-48 84-56zM134 140c-6-38-36-70-74-82 30 20 52 50 66 86zM134 140c22 22 32 56 24 92-4-34-14-62-32-86z'/%3E%3C/g%3E%3C/svg%3E") bottom / contain no-repeat; transform-origin: 50% 100%; animation: v-sway 6s ease-in-out infinite alternate; }
-    #splash.vice .vpalm.l { left: -4vh; } #splash.vice .vpalm.r { right: -6vh; height: 42vh; transform: scaleX(-1); animation-name: v-sway-r; }
-    #splash.vice .stage { z-index: 4; }
-    #splash.vice svg.mark { filter: drop-shadow(0 4px 0 #5A0B4D) drop-shadow(0 0 22px rgba(255, 46, 147, .8)); }
-    #splash.vice .dot { fill: #20F0E8; filter: drop-shadow(0 0 12px rgba(32, 240, 232, .9)); }
-    #splash.vice .lines > p { color: #FFE9F6; text-shadow: 0 2px 12px rgba(42, 6, 32, .8); font-style: italic; }
-    #splash.vice .lines b { color: #FFD23F; }
-    #splash.vice .bar { left: max(18px, env(safe-area-inset-left)); margin: 0; width: 150px; bottom: max(28px, env(safe-area-inset-bottom)); height: 4px; background: rgba(255, 255, 255, .18); z-index: 5; }
-    #splash.vice .bar i { background: linear-gradient(90deg, #FF2E93, #FF6A3D, #FFD23F); box-shadow: 0 0 10px #FF2E93; }
-    #splash.vice .hint { z-index: 5; color: #FFE9F6; text-shadow: 0 0 8px #FF2E93; }
-    #splash.vice .vload { position: absolute; z-index: 5; left: max(18px, env(safe-area-inset-left)); bottom: calc(max(28px, env(safe-area-inset-bottom)) + 26px); right: 70px; display: grid; gap: 6px; }
-    #splash.vice .vload b { font: 800 italic 13px/1 "Bricolage", system-ui, sans-serif; letter-spacing: .3em; color: #20F0E8; text-shadow: 0 0 10px #20F0E8; }
-    #splash.vice .vload span { font: 500 13px/1.35 "Instrument", system-ui, sans-serif; color: #fff; max-width: 34ch; text-shadow: 0 1px 6px rgba(0, 0, 0, .7); opacity: 0; animation: v-tip .6s ease .8s forwards; }
-    #splash.vice .vspin { position: absolute; z-index: 5; right: max(20px, env(safe-area-inset-right)); bottom: max(22px, env(safe-area-inset-bottom)); width: 34px; height: 34px; border-radius: 50%;
-      border: 3px solid rgba(255, 255, 255, .15); border-top-color: #FF2E93; border-right-color: #FFB23F; animation: v-spin .9s linear infinite; box-shadow: 0 0 14px rgba(255, 46, 147, .6); }
-    #splash:not(.vice) .vsun, #splash:not(.vice) .vcity, #splash:not(.vice) .vgrid, #splash:not(.vice) .vpalm, #splash:not(.vice) .vload, #splash:not(.vice) .vspin { display: none; }
-    @keyframes v-sunrise { from { transform: translateY(40%); opacity: 0; } to { transform: none; opacity: 1; } }
-    @keyframes v-pulse { to { filter: drop-shadow(0 0 80px rgba(255, 120, 61, .9)); } }
-    @keyframes v-up { from { transform: translateY(30%); opacity: 0; } to { transform: none; opacity: 1; } }
-    @keyframes v-road { to { background-position: 0 0, 0 22px, 0 0; } }
-    @keyframes v-sway { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
-    @keyframes v-sway-r { from { transform: scaleX(-1) rotate(-1.5deg); } to { transform: scaleX(-1) rotate(1.5deg); } }
-    @keyframes v-spin { to { transform: rotate(360deg); } }
-    @keyframes v-tip { to { opacity: 1; } }
-    @media (prefers-reduced-motion: reduce) { #splash.vice * { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }
+    /* The opening (js/opening.js draws it). This is only the dark room, the words under the light, and the ways out. Inline so it is the first thing painted. */
+    #splash { position: fixed; inset: 0; z-index: 200; background: #070B14; color: #F4F1E8; overflow: hidden; -webkit-user-select: none; user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; font-family: "Bricolage", "Segoe UI", system-ui, sans-serif; }
+    #splash.vice { background: #12052A; }
+    #splash canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    #splash.first canvas, #splash.first .skills, #splash.first .tap, #splash.first .mark { display: none; }
+    #splash .skills { position: absolute; left: 0; right: 0; top: calc(45% + min(25vh, 215px)); display: flex; justify-content: center; gap: clamp(18px, 6vw, 34px); font-size: 17px; font-weight: 500; line-height: 1.3; opacity: 0; transition: opacity .5s ease; }
+    #splash.named .skills { opacity: 1; }
+    #splash .skills span { color: #8E9BB8; opacity: .38; transition: opacity .5s ease, color .5s ease; }
+    #splash .skills span.been { opacity: .7; }
+    #splash .skills span.on { opacity: 1; color: #fff; }
+    #splash.one .skills span:not(.on) { display: none; }
+    #splash #sp-line { position: absolute; left: 0; right: 0; top: calc(45% + min(17vh, 142px)); margin: 0 auto; padding: 0 28px; max-width: 24em; text-align: center; text-wrap: balance; font-size: clamp(18px, 4.9vw, 22px); font-weight: 500; line-height: 1.35; color: #DCE3F2; }
+    #splash #sp-line span { display: inline-block; opacity: 0; transform: translateY(9px); filter: blur(5px); transition: opacity .7s ease, transform .8s cubic-bezier(.2, .7, .2, 1), filter .7s ease; }
+    #splash.end #sp-line span { opacity: 1; transform: none; filter: none; }
+    #splash.vice #sp-line { color: #FFE9F6; text-shadow: 0 1px 14px rgba(18, 5, 42, .9); }
+    #splash .tap { position: absolute; left: 0; right: 0; bottom: max(22px, calc(env(safe-area-inset-bottom) + 8px)); text-align: center; font-size: 13px; color: #8E9BB8; opacity: 0; animation: sp-in 1s ease 1.6s forwards; }
+    #splash .mark { display: none; position: absolute; left: 0; right: 0; top: calc(45% - .62em); text-align: center; font-size: clamp(110px, 36vw, 170px); font-weight: 700; line-height: 1; letter-spacing: -.03em; color: #8FAEFF; }
+    #splash .mark b { color: #F2B843; font-weight: inherit; margin: 0 .05em; } #splash .mark i { color: #3ECFC8; font-style: normal; }
+    #splash.plain .mark { display: block; } #splash.plain canvas, #splash.plain .skills, #splash.plain .tap { display: none; }
+    /* leaving: the canvas opens itself, so the room behind it lets go and the words step aside */
+    #splash.out { background: none; pointer-events: none; }
+    #splash.out .skills, #splash.out #sp-line, #splash.out .tap { opacity: 0; animation: none; transition: opacity .28s ease; }
+    #splash.fade { opacity: 0; transition: opacity .42s ease; pointer-events: none; }
+    @keyframes sp-in { to { opacity: .6; } }
+    @media (prefers-reduced-motion: reduce) { #splash #sp-line span { transition: none; } #splash .tap { display: none; } }
   </style>
   <link rel="modulepreload" href="js/main.js">
   <link rel="modulepreload" href="js/views/today.js">
@@ -160,158 +76,13 @@
 </head>
 <body>
   <div id="splash" role="status" aria-label="8.5 is opening">
-    <div class="glow"></div>
-    <svg class="ikat" viewBox="0 0 720 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><pattern id="sp-ik" width="80" height="80" patternUnits="userSpaceOnUse">
-        <g fill="#8FAEFF" opacity=".55"><rect x="36" y="8" width="8" height="8"/><rect x="28" y="16" width="24" height="8"/><rect x="20" y="24" width="40" height="8"/><rect x="12" y="32" width="56" height="8"/><rect x="4" y="40" width="72" height="8"/><rect x="12" y="48" width="56" height="8"/><rect x="20" y="56" width="40" height="8"/><rect x="28" y="64" width="24" height="8"/><rect x="36" y="72" width="8" height="8"/></g>
-        <g fill="#3ECFC8" opacity=".7"><rect x="36" y="24" width="8" height="8"/><rect x="28" y="32" width="24" height="8"/><rect x="20" y="40" width="40" height="8"/><rect x="28" y="48" width="24" height="8"/><rect x="36" y="56" width="8" height="8"/></g>
-        <rect x="36" y="40" width="8" height="8" fill="#F4F1E8" opacity=".8"/>
-        <g fill="#3ECFC8" opacity=".3"><rect x="-4" y="0" width="8" height="8"/><rect x="76" y="0" width="8" height="8"/><rect x="-4" y="72" width="8" height="8"/><rect x="76" y="72" width="8" height="8"/></g>
-      </pattern></defs>
-      <rect width="720" height="720" fill="url(#sp-ik)"/>
-    </svg>
-    <div class="vsun" aria-hidden="true"></div><div class="vcity" aria-hidden="true"></div><div class="vgrid" aria-hidden="true"></div>
-    <div class="vpalm l" aria-hidden="true"></div><div class="vpalm r" aria-hidden="true"></div>
-    <canvas class="rain" id="sp-rain" aria-hidden="true"></canvas>
-    <div class="stage">
-      <svg class="mark" id="sp-mark" viewBox="0 0 320 176" aria-hidden="true">
-        <defs><linearGradient id="sp-g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8FAEFF"/><stop offset=".55" stop-color="#3ECFC8"/><stop offset="1" stop-color="#E5B450"/></linearGradient></defs>
-        <g class="markg">
-          <circle class="s s2" cx="72" cy="120" r="39" pathLength="1"/>
-          <g class="topg"><circle class="s s1" cx="72" cy="50" r="31"/></g>
-          <path class="s s3" id="sp-five" d="M246 22 H178 L170 86 C 202 64, 264 72, 264 120 C 264 160, 208 170, 171 144" pathLength="1"/>
-          <circle class="gl" cx="72" cy="50" r="31" pathLength="1"/>
-          <circle class="gl" cx="72" cy="120" r="39" pathLength="1" style="animation-delay:9s"/>
-          <path class="gl" d="M246 22 H178 L170 86 C 202 64, 264 72, 264 120 C 264 160, 208 170, 171 144" pathLength="1" style="animation-delay:9.2s"/>
-          <path class="shine" d="M246 22 H178 L170 86 C 202 64, 264 72, 264 120 C 264 160, 208 170, 171 144" pathLength="1"/>
-          <g class="dotg"><circle class="dot" id="sp-dot" cx="135" cy="152" r="10"/></g>
-        </g>
-      </svg>
-      <div class="lines"><p id="sp-eight"></p><p id="sp-line"></p></div>
-    </div>
-    <div class="bar"><i></i></div>
-    <div class="hint">Tap to continue</div>
-    <div class="vload" aria-hidden="true"><b>LOADING</b><span id="v-tip"></span></div><div class="vspin" aria-hidden="true"></div>
+    <canvas aria-hidden="true"></canvas>
+    <div class="mark" aria-hidden="true">8<b>.</b><i>5</i></div>
+    <div class="skills" aria-hidden="true"><span>Listen</span><span>Read</span><span>Write</span><span>Speak</span></div>
+    <p id="sp-line"></p>
+    <div class="tap" aria-hidden="true">Tap to skip</div>
   </div>
-  <script>
-    // The opening's words. Two lines, chosen by the day and the hour: one for the 8 alone, one for the 8.5.
-    // And the rain: words that fall while the screen says 8, then gather into the .5, so the half point is made of them.
-    (function () {
-      var S = window.__splash = { start: Date.now(), skip: false, first: false };
-      // Vice Night (the teacher's switch): the sunset-city loading screen, with a tip like a game's loading screen
-      try { if (localStorage.getItem("eight-vibe-seen") === "vice") {
-        document.documentElement.dataset.vibe = "vice"; var spv = document.getElementById("splash"); spv.classList.add("vice");
-        var st = document.querySelectorAll("#sp-g stop"); ["#FF2E93", "#FF6A3D", "#FFD23F"].forEach(function (c, i) { if (st[i]) st[i].setAttribute("stop-color", c); });
-        var tips = ["TIP: In Passage 3, the answers come in order. Lost one? It sits between its neighbours.",
-          "TIP: NOT GIVEN means the writer never says it. NO means the writer says the opposite.",
-          "TIP: In Speaking Part 1, answer, give a reason, add an example. Three moves, about 20 seconds.",
-          "TIP: A word in the question is rarely the word in the passage. Hunt for the paraphrase.",
-          "TIP: Ten Anki cards a day beats seventy on Sunday.",
-          "TIP: Summary with a word box? Decide the word class first: noun, verb or adjective.",
-          "TIP: Stuck on a question? Mark it, move on, come back. The stopwatch doesn't care.",
-          "TIP: Band 7 speakers self-correct out loud. It sounds natural, not wrong."];
-        document.getElementById("v-tip").textContent = tips[Math.floor(Math.random() * tips.length)];
-      } } catch (e) {}
-      var kv = {}; try { kv = JSON.parse(localStorage.getItem("eight-kv") || "{}"); } catch (e) {}
-      // a brand-new device gets the welcome instead ("This was made for you.", her name); the opening plays from the second visit on
-      if (!kv.welcomed && !/[?&]nowelcome\b/.test(location.search)) { S.first = true; document.getElementById("splash").classList.add("first"); return; }
-      var name = (kv.name || "").trim();
-      var eights = [
-        "Eight is good. It is not the goal.", "Most people stop at eight.", "Eight. Close. Not there.", "Eight is a fine number. It is not yours.",
-        "Eight opens the door. Eight point five walks in.", "Good enough is where it ends for most. Not here.", "Eight is the room. You want the window seat."
-      ];
-      var lines = [
-        "One more step to the goal.", "Every word you keep is a point.", "Band 8.5 is a habit, not a day.", "Small, daily, done.", "You are closer than yesterday.",
-        "Fluency is only familiarity.", "Read something. Say something. Keep something.", "The hard part was opening this. Done.", "Ten minutes now is an hour later.",
-        "Mistakes are the lesson, not the verdict.", "Listening is the cheapest band to raise.", "Speak before you feel ready.", "Your English is better than your nerves say.",
-        "One deck, one day, one band at a time.", "The test is 2 hours 45 minutes. Today is 15.", "Three good habits in a row make an 8.5.", "Nobody is watching. Practise anyway.",
-        "Accuracy is attention, and attention is free.", "The next word is the only one that matters.", "Back again. That is the whole secret."
-      ];
-      var d = new Date(), n = (d.getFullYear() * 366 + d.getMonth() * 31 + d.getDate()) + Math.floor(d.getHours() / 8);
-      document.getElementById("sp-eight").textContent = eights[n % eights.length];
-      var text = lines[n % lines.length], el = document.getElementById("sp-line");
-      if (name && n % 3 === 0) { var b = document.createElement("b"); b.textContent = name + ", "; el.appendChild(b); el.appendChild(document.createTextNode(text.charAt(0).toLowerCase() + text.slice(1))); }
-      else el.textContent = text;
-      document.getElementById("splash").addEventListener("pointerdown", function () { if (Date.now() - S.start > 1200) S.skip = true; });
-
-      // ---- the rain of words, and what they become ----
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      var WORDS = [
-        "consistency", "momentum", "discipline", "focus", "rhythm", "patience", "craft", "curiosity", "precision", "nuance", "fluency", "clarity", "stamina", "calm",
-        "courage", "repetition", "attention", "accuracy", "range", "cohesion", "lexis", "collocations", "paraphrase", "intonation", "pacing", "a breath", "listening",
-        "noticing", "again", "once more", "small steps", "daily", "steady", "early mornings", "sharp", "lucid", "vivid", "deliberate", "resilient", "poise", "showing up",
-        "the long game", "compounding", "a streak", "practice", "progress", "grace", "timing", "structure", "evidence", "examples", "detail", "register", "tone",
-        "confidence", "quiet hours", "second drafts", "feedback", "good questions", "rereading", "notebooks", "margins", "flashcards", "nights that end on time",
-        "built different", "understood the assignment", "main character energy", "it's giving fluent", "no cap", "unbothered", "on a roll", "aura", "glow-up",
-        "lowkey consistent", "highkey ready", "W habits", "valid", "real", "era: 8.5", "core memory", "rent-free vocabulary", "vibe check: passed", "slay, quietly",
-        "delulu with a plan", "soft launch: new accent", "ate that essay", "touch grass, then read"
-      ];
-      var cv = document.getElementById("sp-rain"), cx = cv.getContext("2d"), W = 0, H = 0, dpr = 1;
-      function size() { dpr = Math.min(2, window.devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
-      size(); window.addEventListener("resize", size);
-      var RAIN = 2900, SPAWN_END = 5800, GATHER = 6300, FLY = 1000, SETTLE = 7550, END = 8100;
-      var drops = [], lastSpawn = 0, targets = null, gatherAt = 0, seed = 7, deck = [];
-      function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
-      function nextWord() { if (!deck.length) { deck = WORDS.slice(); for (var i = deck.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), tmp = deck[i]; deck[i] = deck[j]; deck[j] = tmp; } } return deck.pop(); }   // every word once before any repeats
-      var COLS = [[143, 174, 255], [62, 207, 200], [229, 180, 80]];
-      function colourAt(t) { var i = t < .55 ? 0 : 1, f = t < .55 ? t / .55 : (t - .55) / .45, a = COLS[i], b = COLS[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
-      function spawn(t) {
-        var depth = rnd();
-        drops.push({ text: nextWord(), x: 10 + rnd() * (W - 20), y: -16 - rnd() * 120, vy: 170 + depth * 190, floor: H - 16 - rnd() * 90, sway: 5 + rnd() * 12, ph: rnd() * 6.283, size: 11 + depth * 7, a: .22 + depth * .55, rot: (rnd() - .5) * .14, born: t, col: colourAt(rnd()) });
-      }
-      // where the words go: points along the five and around the dot, in screen pixels, read from the drawn mark itself
-      function readTargets() {
-        var five = document.getElementById("sp-five"), dot = document.getElementById("sp-dot"), pts = [];
-        var m = five.getScreenCTM(), L = five.getTotalLength(), svg = document.getElementById("sp-mark"), p = svg.createSVGPoint();
-        for (var i = 0; i < 84; i++) {
-          var q = five.getPointAtLength(L * (i + .5) / 84), q2 = five.getPointAtLength(Math.min(L, L * (i + .5) / 84 + 2));
-          p.x = q.x; p.y = q.y; var s = p.matrixTransform(m); p.x = q2.x; p.y = q2.y; var s2 = p.matrixTransform(m);
-          var ang = Math.atan2(s2.y - s.y, s2.x - s.x); if (ang > 1.5708) ang -= 3.1416; if (ang < -1.5708) ang += 3.1416;   // along the stroke, never upside down
-          pts.push([s.x, s.y, (q.x - 160) / 110 + .5, ang]);
-        }
-        var md = dot.getScreenCTM(); for (var k = 0; k < 14; k++) { var a0 = k / 14 * 6.283; p.x = 135 + Math.cos(a0) * 6; p.y = 152 + Math.sin(a0) * 6; var sd = p.matrixTransform(md); pts.push([sd.x, sd.y, .05, 0]); }
-        return pts;
-      }
-      var ease = function (t) { return t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t); };
-      var easeIn = function (t) { return t < 0 ? 0 : t > 1 ? 1 : t * t * t; };
-      function draw(t) {
-        cx.clearRect(0, 0, W, H);
-        if (t < RAIN) return;
-        if (t < SPAWN_END && t - lastSpawn > 46 && drops.length < 120) { spawn(t); if (rnd() < .35) spawn(t); lastSpawn = t; }
-        if (t >= GATHER && !targets) { try { targets = readTargets(); } catch (e) { targets = []; } gatherAt = t; for (var j = 0; j < drops.length; j++) { var dr = drops[j], tg = targets[(j * 7) % Math.max(1, targets.length)] || [W / 2, H / 2, .5]; dr.tx = tg[0]; dr.ty = tg[1]; dr.tc = colourAt(tg[2]); dr.ta = tg[3] || 0; dr.sx = dr.x; dr.sy = dr.y; dr.delay = rnd() * 300; dr.bend = (rnd() - .5) * 140; } }
-        cx.textAlign = "center"; cx.textBaseline = "middle";
-        for (var i = drops.length - 1; i >= 0; i--) {
-          var w = drops[i], x, y, a, size, col = w.col;
-          if (!targets) {
-            // it falls the whole height and comes to rest near the bottom, so the screen fills from the floor up; nothing is lost
-            var age = (t - w.born) / 1000;
-            y = w.y + w.vy * age;
-            if (y >= w.floor) { if (w.restAge == null) w.restAge = age; y = w.floor; age = w.restAge; }
-            x = w.x + Math.sin(w.ph + age * 1.6) * w.sway; a = w.a * Math.min(1, age * 2.2); size = w.size;
-            w.x2 = x; w.y2 = y;
-          } else {
-            var f = ease((t - gatherAt - w.delay) / FLY);
-            var sx = w.x2 != null ? w.x2 : w.x, sy = w.y2 != null ? w.y2 : w.y;
-            var mx = (sx + w.tx) / 2 + w.bend, my = (sy + w.ty) / 2 - 40;    // a curved flight, each word its own arc
-            x = (1 - f) * (1 - f) * sx + 2 * (1 - f) * f * mx + f * f * w.tx; y = (1 - f) * (1 - f) * sy + 2 * (1 - f) * f * my + f * f * w.ty;
-            size = w.size + (9 - w.size) * f; a = w.a + (1 - w.a) * f;
-            col = [w.col[0] + (w.tc[0] - w.col[0]) * f, w.col[1] + (w.tc[1] - w.col[1]) * f, w.col[2] + (w.tc[2] - w.col[2]) * f];
-            if (t > SETTLE) a *= Math.max(0, 1 - (t - SETTLE) / (END - SETTLE));   // the stroke takes over, the words let go
-            if (f >= 1) { cx.shadowColor = "rgba(" + (col[0] | 0) + "," + (col[1] | 0) + "," + (col[2] | 0) + ",.9)"; cx.shadowBlur = 14; }
-          }
-          var ff = targets ? ease((t - gatherAt - w.delay) / FLY) : 0;
-          cx.save(); cx.translate(x, y); cx.rotate(targets ? w.rot * (1 - ff) + w.ta * ff : w.rot);
-          cx.font = "500 " + size + "px Bricolage, 'Segoe UI', system-ui, sans-serif";
-          cx.fillStyle = "rgba(" + (col[0] | 0) + "," + (col[1] | 0) + "," + (col[2] | 0) + "," + a.toFixed(3) + ")";
-          cx.fillText(w.text, 0, 0); cx.restore(); cx.shadowBlur = 0;
-        }
-      }
-      var manual = null;
-      S.setTime = function (t) { manual = t; draw(t); };   // for photographing a moment
-      function loop() { if (!document.getElementById("splash")) return; if (manual == null) draw(Date.now() - S.start); if (Date.now() - S.start < END + 400 || manual != null) requestAnimationFrame(loop); else cx.clearRect(0, 0, W, H); }
-      (document.fonts && document.fonts.load ? document.fonts.load("500 16px Bricolage").catch(function () {}) : Promise.resolve()).then(function () { requestAnimationFrame(loop); });
-    })();
-  </script>
+  <script src="js/opening.js"></script>
   <div id="app">
     <nav class="nav" aria-label="Main">
       <div class="brand" aria-hidden="true">8.5</div>
