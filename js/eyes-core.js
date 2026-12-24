@@ -1,5 +1,5 @@
 // The looking itself, the same in the worker and on the page: a small picture in, a few numbers out.
-// Google's MediaPipe (Apache 2.0, kept in lessons/_vision). Nothing it sees leaves the phone.
+// Google's MediaPipe (Apache 2.0, kept in lessons/vision). Nothing it sees leaves the phone.
 export async function makeEyes({ bundle, loader, wasm, face, hands }) {
   const V = await import(/* @vite-ignore */ bundle), files = { wasmLoaderPath: loader, wasmBinaryPath: wasm };
   const opt = (buf, extra) => ({ baseOptions: { modelAssetBuffer: new Uint8Array(buf), delegate: "CPU" }, runningMode: "VIDEO", ...extra });
