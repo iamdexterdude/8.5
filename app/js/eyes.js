@@ -2,7 +2,7 @@
 // fetchEyes() only brings the files to the phone; load() wakes the check (about 250 MB while it is awake) and rest() lets it go again.
 // look(video) gives { face, hands } or null. If the check cannot run here, state is "off" and filming still works.
 import * as db from "./db.js";
-const HOME = new URL("lessons/_vision/", document.baseURI).href, VERSION = "0.10.14";
+const HOME = new URL("lessons/vision/", document.baseURI).href, VERSION = "0.10.14";
 const FILES = [["wasm", "vision_wasm_internal.wasm", 2.87e6], ["face", "face_landmarker.task", 3.76e6], ["hands", "hand_landmarker.task", 7.82e6], ["loader", "vision_wasm_internal.js", 0.06e6], ["bundle", "vision_bundle.mjs", 0.05e6]];
 const TOTAL = FILES.reduce((n, f) => n + f[2], 0), watchers = new Set();
 export const eyes = { state: "idle", progress: 0, error: "" };   // idle | loading | ready | off
